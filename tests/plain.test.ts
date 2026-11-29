@@ -11,6 +11,10 @@ describe("plainText", () => {
     expect(plainText("## Summary\n* **IWDA** is *larger*\n- `SWDA` trades in GBP")).toBe("Summary\n- IWDA is larger\n- SWDA trades in GBP");
   });
 
+  it("removes markdown escapes", () => {
+    expect(plainText("\\*Fund size from the database.")).toBe("*Fund size from the database.");
+  });
+
   it("leaves plain text and percentages alone", () => {
     expect(plainText("Fees run from 0.12% to 0.20%. 3 * 4 = 12.")).toBe("Fees run from 0.12% to 0.20%. 3 * 4 = 12.");
   });
