@@ -8,13 +8,14 @@ import { advise, DISCLAIMER, objectivesSchema } from "@/lib/assistant/advisor";
 import { getLens } from "@/lib/lens-server";
 import { makeT, pickLang } from "@/lib/i18n";
 import { aiConfig } from "@/lib/ai/provider";
+import { plainText } from "@/lib/ai/plain";
 
 const body = z.object({ question: z.string().min(2).max(500), positions: positionsSchema, watch: watchSchema.optional(), objectives: objectivesSchema.nullish() });
 
 
 /**
  * Answers a question about the reader's own portfolio. Figures are computed here first. With an AI model
- * configured (by default the open-weight Kimi K3.1 Pro on Vercel AI Gateway, zero data retention), the model reads
+ * configured (by default the open-weight gpt-oss-120b on Vercel AI Gateway), the model reads
  * those figures and the reader's objectives, may search our ETF database, and writes observations and options;
  * see lib/assistant/advisor.ts. Without a model, the computed answer is returned as it is. Every reply carries
  * the not-advice notice.
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
     const advice = await advise({ question: parsed.data.question, objectives: parsed.data.objectives ?? null, context: summary, home: lens?.name ?? null, lang, config });
     if (!advice.aiUsed) return NextResponse.json(plain);
     const suggested = advice.suggested.map((r) => ({ key: r.etf_key ?? r.isin, isin: r.isin, name: r.name, fee_pct: r.headline_fee_pct, size: r.fund_aum ?? r.class_aum, size_currency: r.fund_aum_currency ?? r.class_aum_currency, income: r.distribution_policy }));
-    return NextResponse.json({ ...plain, text: advice.text, aiUsed: true, suggested });
+    return NextResponse.json({ ...plain, text: plainText(advice.text), aiUsed: true, suggested });
   } catch {
     return NextResponse.json(plain);
   }
