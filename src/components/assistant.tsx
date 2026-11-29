@@ -4,10 +4,11 @@ import { useT } from "@/lib/i18n/client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUp, RotateCcw } from "lucide-react";
+import { ArrowUp, Cloud, Cpu, RotateCcw } from "lucide-react";
 import { formatMoney, formatPct, formatSignedPct } from "@/lib/format";
 import type { AssistantReply, ChatMessage } from "@/lib/assistant/agent";
 import { IssuerInitials } from "./issuer-initials";
+import { DEVICE_DOWNLOAD_GB, DEVICE_MODEL_LABEL, deviceAiSupported, explainOnDevice, loadDeviceModel, saveAiMode, savedAiMode, type AiMode } from "@/lib/ai/device";
 
 const EXAMPLES = [
   "Nasdaq-100 ETF for a Swiss investor",
@@ -28,6 +29,13 @@ export function Assistant({ initial, hero = false, home, navigate = false, left 
   const [error, setError] = useState("");
   const started = useRef(false);
   const results = useRef<HTMLDivElement>(null);
+  // Which AI writes the explanation: the hosted open model (server) or an open-source model in this browser (device).
+  const [mode, setMode] = useState<AiMode>("server");
+  const [deviceOk, setDeviceOk] = useState(false);
+  const [loading, setLoading] = useState<number | null>(null);
+  const [onDevice, setOnDevice] = useState(false);
+  useEffect(() => { setDeviceOk(deviceAiSupported()); setMode(deviceAiSupported() ? savedAiMode() : "server"); }, []);
+  const pick = (m: AiMode) => { setMode(m); saveAiMode(m); };
 
   const ask = async (question: string) => {
     const q = question.trim();
@@ -38,14 +46,32 @@ export function Assistant({ initial, hero = false, home, navigate = false, left 
     setError("");
     setAsked(q);
     const messages: ChatMessage[] = [...history, { role: "user", content: q }];
+    const device = mode === "device" && deviceOk;
     try {
-      const res = await fetch("/api/v1/assistant", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages }) });
-      const body = await res.json();
+      const res = await fetch("/api/v1/assistant", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages, ai: device ? "device" : "server" }) });
+      const body = (await res.json()) as AssistantReply & { error?: string };
       if (!res.ok) throw new Error(body.error);
       setReply(body);
-      setHistory([...messages, { role: "assistant", content: body.text }]);
+      setOnDevice(false);
       setText("");
       requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      let final = body.text;
+      if (device && body.etfs.length) {
+        // The list is already on screen; the explanation is written on this device and streams in.
+        try {
+          setLoading(0);
+          const model = await loadDeviceModel((p) => setLoading(p));
+          setLoading(null);
+          setOnDevice(true);
+          final = await explainOnDevice(model, q, body, t.lang, (partial) => setReply({ ...body, text: partial, aiUsed: true }));
+          setReply({ ...body, text: final, aiUsed: true });
+        } catch {
+          setLoading(null);
+          setOnDevice(false);
+          setError(t("The on-device AI could not start in this browser. The list still comes from our database."));
+        }
+      }
+      setHistory([...messages, { role: "assistant", content: final }]);
     } catch (e) {
       setError((e as Error).message || t("The search failed. Try again."));
     } finally {
@@ -92,6 +118,21 @@ export function Assistant({ initial, hero = false, home, navigate = false, left 
             placeholder={typed ? typed : history.length ? t("Refine it: only accumulating, under 0.2%, physical…") : home ? t("An ETF for an investor in {country}…", { country: home }) : t("An index, a theme, and where you live")} />
           <button type="submit" disabled={busy || !text.trim()} aria-label={t("Search")}>{busy ? <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <ArrowUp size={19} aria-hidden />}</button>
         </div>
+        {!navigate ? (
+          <div className="mt-3 flex flex-col gap-1.5">
+            <div className="seg self-start" role="radiogroup" aria-label={t("Which AI explains the results")}>
+              <button type="button" role="radio" aria-checked={mode === "server"} onClick={() => pick("server")}><Cloud size={14} aria-hidden />{t("Online AI")}</button>
+              <button type="button" role="radio" aria-checked={mode === "device"} disabled={!deviceOk} onClick={() => pick("device")} title={deviceOk ? undefined : t("This browser cannot run AI on the device. Try a recent Chrome or Edge on a computer.")}><Cpu size={14} aria-hidden />{t("On my device, free and private")}</button>
+            </div>
+            {mode === "device" ? <p className="max-w-[72ch] text-[0.82rem] text-muted">{t("Runs {model}, an open-source model, in your browser. The first time, it downloads about {gb} GB; after that it starts from your browser's cache. Your question is not sent to any AI provider.", { model: DEVICE_MODEL_LABEL, gb: DEVICE_DOWNLOAD_GB })}</p> : null}
+            {loading !== null ? (
+              <div className="flex max-w-sm items-center gap-3 text-[0.85rem]" role="status">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken"><div className="h-full rounded-full bg-pine transition-[width]" style={{ width: `${Math.round(loading * 100)}%` }} /></div>
+                <span className="data text-muted">{t("Loading the on-device AI: {pct}%", { pct: Math.round(loading * 100) })}</span>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         {!history.length ? (
           <div className={`mt-4 flex flex-wrap gap-2 ${hero && !left ? "justify-center" : ""}`}>
             {EXAMPLES.map((ex) => <button key={ex} type="button" className="chip" onClick={() => { setText(t(ex)); void ask(t(ex)); }}>{t(ex)}</button>)}
@@ -108,7 +149,7 @@ export function Assistant({ initial, hero = false, home, navigate = false, left 
             </div>
             <p className="mt-1 text-muted">{t("For “")}{asked}”</p>
             <p className="mt-3 max-w-[72ch] whitespace-pre-line leading-relaxed">{reply.text}</p>
-            <p className="mt-1.5 text-[0.85rem] text-muted">{reply.aiUsed ? t("Written by AI from database results, and it can make mistakes.") : t("No AI was used for this answer.")}{t(" Research support, not investment or tax advice.")}</p>
+            <p className="mt-1.5 text-[0.85rem] text-muted">{reply.aiUsed ? (onDevice ? t("Written on your device by an open-source AI from database results, and it can make mistakes.") : t("Written by AI from database results, and it can make mistakes.")) : t("No AI was used for this answer.")}{t(" Research support, not investment or tax advice.")}</p>
           </section>
           {reply.etfs.length ? (
             <ol className="arrive flex flex-col gap-2.5">
