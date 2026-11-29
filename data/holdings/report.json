@@ -1,5 +1,5 @@
 {
- "on": "2026-11-27",
+ "on": "2026-11-29",
  "ssga_errors": [
   "GLDM: HTTPError: HTTP Error 404: Not Found",
   "GLD: HTTPError: HTTP Error 404: Not Found"
@@ -36,14 +36,14 @@
    "COMD: RuntimeError: no file: no weights column",
    "BITS: RuntimeError: no file: no weights column"
   ],
-  "sample": "Global X Gold Miners ETF\nFund Holdings Data as of 11/25/2026\n% of Net Assets,Ticker,Name,SEDOL,Market Price ($),Shares Held,Market Value ($)\n0.17,SGD CN,SNOWLINE GOLD CORP,BN7R1R8,8.077259475218659,\"1,029.00\",\"8,311.50\"\n0.16,BGL AU,BELLEVUE GOLD LTD,BFZ31P0,0.8784979002907289,\"9,287.00\",\"8,158.61\"\n0.16,RSG AU,RESOLUTE MINING LTD,6410636,0.6810819892473119,\"11,904.00\",\"8,107.60\"\n0.14,3330 HK,LINGBA"
+  "sample": "Global X Gold Miners ETF\nFund Holdings Data as of 11/27/2026\n% of Net Assets,Ticker,Name,SEDOL,Market Price ($),Shares Held,Market Value ($)\n0.05,NFGC,NEW FOUND GOLD CORP,BL98380,1.42,\"1,760.00\",\"2,499.20\"\n0.04,TALA CN,TALAMORE MINING CORP,BQMJ385,3.753990384615384,624.00,\"2,342.49\"\n0.04,SIND,SINDA LTD,BXD1L30,10.08,229.00,\"2,308.32\"\n0.04,THM,INTL TOWER HILL MINES LTD,B5ZYX57,1.36,\"1,665.00\",\"2,26"
  },
  "kraneshares": {
   "funds": 28,
   "ok": 28,
   "failed": 0,
   "errors": [],
-  "sample": "\"BUYO Holdings\",\"As of 2026-11-25\",\"Holdings Are Subject To Change\"\nRank,\"Company Name\",\"% of Net Assets\",Ticker,Identifier,\"Shares Held\",\"Market Value($)\"\n1,\"NEWS CORP - CLASS A\",1.55,NWSA,US65249B1098,\"9,483\",\"247,317\"\n2,\"ENCOMPASS HEALTH CORP\",1.41,EHC,US29261A1007,\"1,642\",\"226,054\"\n3,\"AFFILIATED MANAGERS GROUP\",1.16,AMG,US0082521081,503,\"184,903\"\n4,\"LIFESTANCE HEALTH GROUP INC\",1.13,LFST,US532"
+  "sample": "\"BUYO Holdings\",\"As of 2026-11-27\",\"Holdings Are Subject To Change\"\nRank,\"Company Name\",\"% of Net Assets\",Ticker,Identifier,\"Shares Held\",\"Market Value($)\"\n1,\"NEWS CORP - CLASS A\",1.54,NWSA,US65249B1098,\"9,483\",\"249,403\"\n2,\"ENCOMPASS HEALTH CORP\",1.41,EHC,US29261A1007,\"1,642\",\"228,616\"\n3,\"AFFILIATED MANAGERS GROUP\",1.16,AMG,US0082521081,503,\"188,917\"\n4,\"XERIS BIOPHARMA HOLDINGS INC\",1.13,XERS,US98"
  },
  "betashares": {
   "funds": 110,
@@ -58,9 +58,14 @@
  },
  "shanghai": {
   "funds": 948,
-  "ok": 920,
-  "failed": 28,
-  "errors": []
+  "ok": 0,
+  "failed": 15,
+  "errors": [
+   "510010: HTTPError: HTTP Error 403: Forbidden",
+   "510020: HTTPError: HTTP Error 403: Forbidden",
+   "510030: HTTPError: HTTP Error 403: Forbidden",
+   "510040: HTTPError: HTTP Error 403: Forbidden"
+  ]
  },
  "probe": {
   "spdr_eu_sample": [
@@ -123,5 +128,5 @@
   ]
  },
  "etfs": 1510,
- "rows": 208503
+ "rows": 208492
 }
