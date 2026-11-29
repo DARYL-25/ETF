@@ -1,34 +1,19 @@
 import { getT } from "@/lib/i18n/server";
 import { use } from "react";
 import Link from "next/link";
-import { BookOpen, Bookmark, Home, Menu, Scale, SlidersHorizontal } from "lucide-react";
+import { Bookmark, Briefcase, Home, Scale, SlidersHorizontal } from "lucide-react";
 import { NavLink } from "./nav-link";
 import { Palette } from "./palette";
 import { LensPicker } from "./lens-picker";
 import { LangSwitch } from "./lang-switch";
-import { ThemeToggle } from "./theme-toggle";
+import { DesktopNav, MenuSheet } from "./site-nav";
+import { NAV_GROUPS } from "@/lib/nav";
+import { NewsletterForm } from "./newsletter-form";
 import { getLens } from "@/lib/lens-server";
 import { Wordmark as Brand } from "./logo";
 import { PriceTape } from "./price-tape";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
-
-const MAIN: { href: string; label: string; also?: string[]; not?: string[]; wide?: boolean }[] = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/find", label: "FindMyETF" },
-  { href: "/screener", label: "Screener", also: ["/etfs", "/launches", "/fees", "/quadrants"] },
-  { href: "/themes", label: "Themes", wide: true },
-  { href: "/compare", label: "Compare", wide: true },
-  { href: "/tools", label: "Tools", also: ["/portfolio/doctor"] },
-  { href: "/academy", label: "Learn" },
-  { href: "/tax", label: "Tax", wide: true },
-  { href: "/watchlists", label: "My lists", also: ["/portfolio"], not: ["/portfolio/doctor"] },
-];
-const MORE = [
-  { href: "/dashboard", label: "Dashboard" }, { href: "/tools", label: "Tools" }, { href: "/portfolio/doctor", label: "Portfolio review" }, { href: "/tools/true-cost", label: "True cost" }, { href: "/tools/simulator", label: "Simulator" }, { href: "/launches", label: "New ETFs" }, { href: "/find", label: "FindMyETF" }, { href: "/fees", label: "Fees by index" }, { href: "/quadrants", label: "Fee and size quadrants" }, { href: "/compare", label: "Compare" },
-  { href: "/assistant", label: "Ask" }, { href: "/themes", label: "Themes" }, { href: "/holdings", label: "Which ETFs hold it" }, { href: "/indices", label: "Indices" }, { href: "/tax", label: "Tax" }, { href: "/portfolio", label: "Portfolio" },
-  { href: "/pricing", label: "Pricing" }, { href: "/profile", label: "Account" }, { href: "/data", label: "Data and updates" }, { href: "/methodology", label: "Methodology" },
-];
 
 function Wordmark() {
   const t = use(getT());
@@ -40,12 +25,7 @@ function Wordmark() {
   );
 }
 
-const FOOTER: { title: string; links: [string, string][] }[] = [
-  { title: "Explore", links: [["Screener", "/screener"], ["Quadrants", "/quadrants"], ["Themes", "/themes"], ["Compare", "/compare"], ["Indices", "/indices"], ["New ETFs", "/launches"]] },
-  { title: "Portfolio", links: [["Portfolio X-Ray", "/portfolio"], ["Portfolio review", "/portfolio/doctor"], ["True cost", "/tools/true-cost"], ["Simulator", "/tools/simulator"]] },
-  { title: "Learn", links: [["Lessons", "/academy"], ["Glossary", "/academy/glossary"], ["Tax", "/tax"], ["Methodology", "/methodology"]] },
-  { title: "Company", links: [["Pricing", "/pricing"], ["List your ETFs", "/list-your-etf"],["Data and updates", "/data"], ["Terms of use", "/legal/terms"], ["Privacy", "/legal/privacy"], ["Legal notice", "/legal/notice"]] },
-];
+const LEGAL: [string, string][] = [["Terms of use", "/legal/terms"], ["Privacy", "/legal/privacy"], ["Legal notice", "/legal/notice"]];
 
 export async function Shell({ children }: { children: React.ReactNode }) {
   const t = await getT();
@@ -58,21 +38,13 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[4.1rem] max-w-[84rem] items-center gap-4 px-4 lg:gap-5 lg:px-8">
           <Wordmark />
-          <nav aria-label={t("Main")} className="nav-top hidden items-center gap-4 xl:flex">
-            {MAIN.map(({ wide, ...item }) => <NavLink key={item.href} {...item} className={wide ? "hidden" : undefined} />)}
-          </nav>
+          <DesktopNav />
           <div className="ml-auto min-w-0 flex-1 sm:max-w-[13rem] lg:max-w-[20rem] xl:max-w-none xl:flex-none xl:w-[11.5rem] 2xl:w-[12rem]"><Palette /></div>
           <LensPicker current={lens?.code ?? null} />
           <div className="hidden md:block"><LangSwitch /></div>
-          <Link href={signedIn ? "/profile" : "/login"} className="hidden whitespace-nowrap px-1 font-semibold text-ink no-underline hover:text-pine min-[1840px]:inline">{signedIn ? t("My account") : t("Sign in")}</Link>
-          <Link href={signedIn ? "/dashboard" : "/login?mode=signup"} className="btn btn-navy hidden whitespace-nowrap no-underline min-[1600px]:inline-flex">{signedIn ? t("Dashboard") : t("Get started")}</Link>
-          <details className="relative hidden lg:block">
-            <summary className="chip list-none" aria-label={t("More pages")}><Menu size={15} aria-hidden /></summary>
-            <div className="panel absolute right-0 top-full z-50 mt-2 w-56 p-2 shadow-xl">
-              <ul>{MORE.filter((m) => !MAIN.some((x) => x.href === m.href && !x.wide)).map((m) => <li key={m.href}><Link href={m.href} className="block rounded-lg px-2 py-1.5 no-underline hover:bg-sunken">{t(m.label)}</Link></li>)}</ul>
-              <div className="mt-1 border-t border-line px-2 pt-2"><ThemeToggle /></div>
-            </div>
-          </details>
+          <Link href={signedIn ? "/profile" : "/login"} className="hidden whitespace-nowrap px-1 font-semibold text-ink no-underline hover:text-pine md:inline">{signedIn ? t("My account") : t("Sign in")}</Link>
+          <Link href={signedIn ? "/dashboard" : "/portfolio/build"} className="btn btn-navy hidden whitespace-nowrap no-underline 2xl:inline-flex">{signedIn ? t("Dashboard") : t("Build a portfolio")}</Link>
+          <div className="hidden lg:block xl:hidden"><MenuSheet /></div>
         </div>
       </header>
       <Suspense><PriceTape /></Suspense>
@@ -83,13 +55,18 @@ export async function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/" className="no-underline" aria-label={t("ETF Intelligence, home")}><Brand size={30} text="text-[1.15rem]" /></Link>
             <p className="leading-relaxed">{t("General information, not investment or tax advice. Prices are end-of-day values, never real time. Figures come from issuers and official lists and can contain errors, so check the issuer's documents before you act.")}</p>
             <p className="leading-relaxed"><b className="text-ink">{t("ETF issuer?")}</b> {t("If your funds are not listed yet, whatever your size,")} <Link href="/list-your-etf" className="prose-link">{t("ask us to add them")}</Link>.</p>
+            <div className="mt-2 flex flex-col gap-2" id="newsletter">
+              <b className="font-display text-ink">{t("Newsletter")}</b>
+              <NewsletterForm source="footer" />
+            </div>
             <div className="md:hidden"><LangSwitch /></div>
           </div>
-          <div className="grid grid-cols-2 gap-x-12 gap-y-8 sm:grid-cols-4">
-            {FOOTER.map((col) => (
-              <div key={col.title} className="flex flex-col gap-2.5">
-                <b className="font-display text-ink">{t(col.title)}</b>
-                {col.links.map(([label, href]) => <Link key={href} href={href} className="no-underline hover:text-pine">{t(label)}</Link>)}
+          <div className="grid grid-cols-2 gap-x-10 gap-y-8 sm:grid-cols-4">
+            {NAV_GROUPS.map((col) => (
+              <div key={col.id} className="flex flex-col gap-2.5">
+                <b className="font-display text-ink">{t(col.label)}</b>
+                {col.items.map((item) => <Link key={item.href} href={item.href} className="no-underline hover:text-pine">{t(item.label)}</Link>)}
+                {col.id === "more" ? LEGAL.map(([label, href]) => <Link key={href} href={href} className="no-underline hover:text-pine">{t(label)}</Link>) : null}
               </div>
             ))}
           </div>
@@ -99,15 +76,9 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         <NavLink href="/" label={t("Home")} className={tab}><Home size={19} aria-hidden /></NavLink>
         <NavLink href="/screener" label={t("Screener")} also={["/etfs"]} className={tab}><SlidersHorizontal size={19} aria-hidden /></NavLink>
         <NavLink href="/compare" label={t("Compare")} className={tab}><Scale size={19} aria-hidden /></NavLink>
-        <NavLink href="/academy" label={t("Learn")} className={tab}><BookOpen size={19} aria-hidden /></NavLink>
-        <NavLink href="/watchlists" label={t("Lists")} also={["/portfolio"]} className={tab}><Bookmark size={19} aria-hidden /></NavLink>
-        <details className="relative flex-1">
-          <summary className={`${tab} cursor-pointer list-none`}><Menu size={19} aria-hidden /><span>{t("More")}</span></summary>
-          <div className="panel absolute bottom-full right-2 mb-2 w-56 p-2 shadow-xl">
-            <ul>{MORE.map((m) => <li key={m.href}><Link href={m.href} className="block rounded-lg px-2 py-2 no-underline hover:bg-sunken">{t(m.label)}</Link></li>)}</ul>
-            <div className="mt-1 border-t border-line px-2 pt-2"><ThemeToggle /></div>
-          </div>
-        </details>
+        <NavLink href="/portfolio/build" label={t("Build")} also={["/portfolio"]} className={tab}><Briefcase size={19} aria-hidden /></NavLink>
+        <NavLink href="/watchlists" label={t("Lists")} className={tab}><Bookmark size={19} aria-hidden /></NavLink>
+        <MenuSheet variant="tab" />
       </nav>
     </div>
   );

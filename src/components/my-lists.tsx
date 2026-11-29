@@ -174,8 +174,14 @@ export function PortfolioTracker({ lens = null }: { lens?: string | null }) {
   return (
     <div className="flex flex-col gap-6">
       <p className="text-muted">{t("These are hypothetical portfolios you enter yourself, and they are not linked to any brokerage account. ")}{t(inAccount ? ACCOUNT_NOTE : DEVICE_NOTE)}</p>
-      <div><button type="button" className="btn btn-primary" onClick={() => save([...portfolios, { id: newId(), name: `Portfolio ${portfolios.length + 1}`, positions: [] }])}>{t("Create portfolio")}</button></div>
-      {portfolios.length === 0 ? <p>{t("You have no portfolios yet.")}</p> : null}
+      <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-primary" onClick={() => save([...portfolios, { id: newId(), name: `Portfolio ${portfolios.length + 1}`, positions: [] }])}>{t("Create portfolio")}</button><Link href="/portfolio/build" className="btn btn-quiet no-underline">{t("Build one with AI")}</Link></div>
+      {portfolios.length === 0 ? (
+        <div className="panel flex flex-col gap-2 p-5">
+          <p className="font-semibold">{t("You have no portfolios yet.")}</p>
+          <p className="text-muted">{t("Not sure where to start? Describe what you want or answer a short questionnaire, and get a suggested portfolio of real ETFs with a plan to put it in place.")}</p>
+          <Link href="/portfolio/build" className="btn btn-primary self-start no-underline">{t("Build a portfolio")}</Link>
+        </div>
+      ) : null}
       {portfolios.map((p) => {
         const hasSales = p.positions.some((x) => x.side === "sell");
         const lines = p.positions.map((x) => {

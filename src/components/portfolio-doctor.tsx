@@ -81,7 +81,7 @@ export function PortfolioDoctor() {
   if (!picked.portfolios.some((p) => p.positions.length)) return (
     <div className="panel max-w-[68ch] p-5">
       <p>{t("Add a portfolio with at least one position first, or import one from your broker's file.")}</p>
-      <p className="mt-3"><Link className="btn btn-primary" href="/portfolio">{t("Go to portfolios")}</Link></p>
+      <p className="mt-3 flex flex-wrap gap-2"><Link className="btn btn-primary" href="/portfolio">{t("Go to portfolios")}</Link><Link className="btn btn-quiet" href="/portfolio/build">{t("Build one with AI")}</Link></p>
     </div>
   );
   return (
@@ -96,6 +96,8 @@ export function PortfolioDoctor() {
             <div><p className="text-[0.85rem] text-muted">{t("Blended yearly fee")}</p><p className="stat-value">{data.review.summary.fee_pct !== null ? `${data.review.summary.fee_pct.toFixed(2)}%` : "—"}</p></div>
             <div><p className="text-[0.85rem] text-muted">{t("Seen through to holdings")}</p><p className="stat-value">{data.review.summary.covered_pct.toFixed(0)}%</p></div>
           </section>
+
+          {picked.current ? <AiAssessment portfolio={picked.current} /> : null}
 
           <section>
             <h2 className="text-[1.3rem]">{t("The three biggest weaknesses")}</h2>
@@ -166,5 +168,50 @@ export function PortfolioDoctor() {
         </>
       ) : null}
     </div>
+  );
+}
+
+type Assessment = { text: string | null; lines: string[]; aiUsed: boolean; suggested: { key: string; name: string; fee_pct: number | null }[]; disclaimer: string | null };
+const ASSESS_QUESTION = "Assess this portfolio as a whole. What does it depend on to do well: regions, sectors, styles, and market leaders such as large technology that have done best recently but may not lead in future? What are its main risks for my horizon? Give 3 to 5 options that could make it more resilient, with ETFs from the database where useful.";
+
+/** One click: the AI reads the computed figures and the reader's objectives, and assesses the whole portfolio. */
+function AiAssessment({ portfolio }: { portfolio: Portfolio }) {
+  const t = useT();
+  const [objectives] = useLocal<Record<string, unknown>>("copilot-objectives", {});
+  const [result, setResult] = useState<Assessment | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const run = async () => {
+    setBusy(true); setError("");
+    try {
+      const r = await fetch("/api/v1/portfolio/copilot", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: ASSESS_QUESTION, positions: netPositions(portfolio.positions), objectives: Object.keys(objectives).length ? objectives : null }) });
+      const body = await r.json();
+      if (!r.ok) throw new Error(body.error);
+      setResult(body);
+    } catch (e) { setError((e as Error).message || t("The assessment failed. Try again.")); }
+    finally { setBusy(false); }
+  };
+  return (
+    <section className="panel flex flex-col gap-3 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="max-w-[70ch]">
+          <h2 className="text-[1.3rem]">{t("AI assessment")}</h2>
+          <p className="text-muted">{t("What this portfolio depends on, how it could fare if today's leaders stop leading, and a few options to make it more resilient. Your objectives from the dashboard are taken into account.")}</p>
+        </div>
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={run}>{busy ? t("Assessing…") : result ? t("Assess again") : t("Assess my portfolio")}</button>
+      </div>
+      {error ? <p role="alert" className="rounded-xl bg-warn-bg px-3 py-2 text-warn-ink">{error}</p> : null}
+      {result ? (
+        <div className="flex flex-col gap-3" aria-live="polite">
+          {result.text ? <p className="max-w-[75ch] whitespace-pre-line leading-relaxed">{result.text}</p> : <ul className="list-disc space-y-1 pl-5">{result.lines.map((l) => <li key={l}>{l}</li>)}</ul>}
+          {result.suggested.length ? (
+            <div><p className="mb-1.5 font-semibold">{t("Funds mentioned")}</p>
+              <ul className="flex flex-wrap gap-2">{result.suggested.map((s) => <li key={s.key}><Link className="chip no-underline" href={`/etfs/${s.key}`}>{s.name}{s.fee_pct !== null ? ` · ${s.fee_pct.toFixed(2)}%` : ""}</Link></li>)}</ul>
+            </div>
+          ) : null}
+          {result.disclaimer ? <p className="rounded-xl bg-warn-bg px-3.5 py-2.5 text-[0.85rem] text-warn-ink">{result.disclaimer}</p> : null}
+        </div>
+      ) : null}
+    </section>
   );
 }
