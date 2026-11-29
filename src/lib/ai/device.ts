@@ -47,7 +47,7 @@ const SYSTEM = `You explain ETF search results on ETF Intelligence, a research s
 Rules:
 - Use only the figures in the results below. Never add a fee, return, size or fact from memory.
 - Say which funds stand out and why, in 3 to 5 short sentences. Mention trade-offs such as currency, income or replication when they differ.
-- Do not tell the reader what to buy. This is research support, not investment or tax advice.
+- Never call a fund recommended, the best choice or what to buy. Describe how they differ; the reader decides. This is research support, not investment or tax advice.
 - Plain text only: no tables, no bold, no headings.`;
 
 function facts(reply: AssistantReply) {
