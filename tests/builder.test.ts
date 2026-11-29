@@ -48,6 +48,12 @@ describe("portfolio builder rules", () => {
     expect(p.themes).toEqual(expect.arrayContaining(["healthcare", "ai"]));
   });
 
+  it("reads age and a wish to spread across providers in French", () => {
+    const p = readStrategy({ mode: "quick", strategy: "J'ai 28 ans, diversifié entre plusieurs émetteurs" } as Profile);
+    expect(p.age).toBe(28);
+    expect(p.complexity).toBe("diversified");
+  });
+
   it("rounds to whole percentages and folds tiny lines into the largest", () => {
     const r = roundWeights([{ id: "a", weight: 70.4 }, { id: "b", weight: 27.3 }, { id: "c", weight: 2.3 }]);
     expect(sum(r)).toBe(100);

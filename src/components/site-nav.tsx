@@ -54,7 +54,7 @@ function Dropdown({ group }: { group: Group }) {
   return (
     <div ref={ref} className="relative" onPointerEnter={() => hover(true)} onPointerLeave={() => hover(false)}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
-        className={`flex items-center gap-1 rounded-lg px-2.5 py-2 font-medium transition-colors hover:text-pine ${active || open ? "text-ink" : "text-muted"}`}>
+        className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 font-medium transition-colors hover:text-pine ${active || open ? "text-ink" : "text-muted"}`}>
         {t(group.label)}<ChevronDown size={14} aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`} />
         {active ? <span className="absolute inset-x-2.5 -bottom-[0.95rem] h-0.5 rounded bg-pine" aria-hidden /> : null}
       </button>

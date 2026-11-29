@@ -5,6 +5,7 @@ import { plainText } from "@/lib/ai/plain";
 import { findBestEtfs, type Ranked } from "@/lib/assistant/rank";
 import type { Intent } from "@/lib/assistant/intent";
 import type { LensCountry } from "@/lib/lens";
+import { themeBySlug } from "@/lib/etfs/themes";
 
 /**
  * The portfolio builder. A starting allocation comes from transparent rules (age, horizon, risk, withdrawals and
@@ -71,7 +72,7 @@ export const SLEEVES: Sleeve[] = [
 /** Theme and sector sleeves, one per theme on the site, for readers who want to emphasise them. */
 export const THEME_SLUGS = ["technology", "healthcare", "financials", "energy", "infrastructure", "clean-energy", "ai", "semiconductors", "defense", "robotics", "cybersecurity", "biotech", "water", "consumer-luxury", "metals-mining", "nuclear-uranium", "electrification", "data-centers", "space"] as const;
 const sleeveFor = (id: string): Sleeve | undefined =>
-  SLEEVES.find((s) => s.id === id) ?? (id.startsWith("theme:") && (THEME_SLUGS as readonly string[]).includes(id.slice(6)) ? S(id, `Theme: ${id.slice(6).replaceAll("-", " ")}`, "equity", { categories: [id.slice(6)] }) : undefined);
+  SLEEVES.find((s) => s.id === id) ?? (id.startsWith("theme:") && (THEME_SLUGS as readonly string[]).includes(id.slice(6)) ? S(id, themeBySlug(id.slice(6))?.label ?? id.slice(6).replaceAll("-", " "), "equity", { categories: [id.slice(6)] }) : undefined);
 
 export type Weight = { id: string; weight: number; why?: string };
 const CLASSES: AssetClass[] = ["equity", "bonds", "money_market", "gold", "real_estate"];
@@ -88,7 +89,8 @@ export function readStrategy(p: Profile): Profile {
   if (!out.themes && themes.length) out.themes = themes;
   if (!known(out.ethics)) out.ethics = wants(s, /\b(halal|shariah|islamic|islamique)\b/i) ? "shariah" : wants(s, /\b(esg|sustainab|durable|responsable|ethic|éthique)/i) ? "esg" : out.ethics;
   if (!known(out.withdrawals) && wants(s, /\b(income|revenu|dividend|rente|retrait|withdraw)/i)) out.withdrawals = "regular";
-  if (!known(out.complexity)) out.complexity = wants(s, /\b(simple|one (fund|etf)|un seul|lazy|paresseux)/i) ? "simple" : wants(s, /\b(diversif\w* (across|among|entre) (providers|issuers|émetteurs)|many etfs|plusieurs émetteurs)/i) ? "diversified" : out.complexity;
+  if (!known(out.complexity)) out.complexity = wants(s, /\b(simple|one (fund|etf)|un seul|lazy|paresseux)/i) ? "simple" : wants(s, /(several|many|multiple|different|plusieurs|différents) (etf )?(providers|issuers|émetteurs|fournisseurs|etfs?)|diversifi\w* (across|among|entre)/i) ? "diversified" : out.complexity;
+  if (!known(out.age)) { const m = s.match(/\b(1[89]|[2-9]\d)\s*(ans|years?|yo|-year-old)\b/i); if (m) out.age = Number(m[1]); }
   if (!known(out.risk)) out.risk = wants(s, /\b(aggressive|agressif|high risk|risque élevé|max(imum)? growth)/i) ? 5 : wants(s, /\b(prudent|cautious|low risk|faible risque|conservative|sécurit)/i) ? 2 : out.risk;
   const styles = new Set(Array.isArray(out.styles) ? out.styles : []);
   if (wants(s, /\bdividend/i)) styles.add("dividend");
@@ -256,6 +258,8 @@ async function aiAdjust(p: Profile, base: Weight[], home: LensCountry | null, la
   }
 }
 
+const SECTOR_WORDS = /\b(banks?|insurance|utilities|technology|tech|health ?care|oil|gas|energy|telecom\w*|media|retail|chemicals|construction|automobiles?|basic resources|industrials?|food|travel|real estate|financials?|personal|optimised|consumer|materials|semiconductors?|equal weight|leveraged|esg|sri|paris|climate)\b/i;
+
 /** The best-ranked fund for one building block, avoiding issuers already used when the reader wants to spread them. */
 async function pickFund(sleeve: Sleeve, p: Profile, home: LensCountry | null, usedIssuers: Set<string>): Promise<Ranked | null> {
   const income = known(p.withdrawals) === "regular" || (known(p.goals) ?? []).includes("income") || (Array.isArray(p.styles) && p.styles.includes("dividend"));
@@ -263,16 +267,23 @@ async function pickFund(sleeve: Sleeve, p: Profile, home: LensCountry | null, us
   for (const search of sleeve.searches) {
     const intent: Intent = {
       text: sleeve.label, index: search.index ?? null, investorCountry: home?.name ?? null, distribution: income ? "distributing" : null,
-      hedged: null, replication: null, assetClass: search.assetClass ?? null, categories: search.categories ?? [], issuer: null, ucitsOnly: false, keywords: search.keywords ?? [],
+      hedged: null, replication: null, assetClass: search.assetClass ?? null, categories: search.categories ?? [], issuer: null, ucitsOnly: true, keywords: search.keywords ?? [],
     };
     const found = await findBestEtfs(intent, 15);
     let rows = found.results.filter((r) => r.row.headline_fee_pct !== null);
     if (!rows.length) rows = found.results;
     if (!rows.length) continue;
-    if (sleeve.cls === "bonds" && home) {
-      // Bonds swing less than currencies, so a share class hedged to the reader's currency is preferred.
-      const hedged = rows.filter((r) => new RegExp(`\\b${home.currency}\\b`, "i").test(r.row.name) && /\b(hdg|hedged|h)\b/i.test(r.row.name));
-      if (hedged.length) rows = hedged;
+    // A sleeve for a whole market must not land on a sector fund that follows a variant of the same index.
+    if (!sleeve.id.startsWith("theme:") && sleeve.cls === "equity" && sleeve.id !== "world_esg" && sleeve.id !== "world_shariah") {
+      const broad = rows.filter((r) => !SECTOR_WORDS.test(r.row.name));
+      if (broad.length) rows = broad;
+    }
+    if (sleeve.cls === "bonds") {
+      // Bonds swing less than currencies, so a share class hedged to the reader's currency (euro by default) is preferred.
+      const cur = home?.currency ?? "EUR";
+      const hedged = rows.filter((r) => new RegExp(`\\b${cur}\\b`, "i").test(r.row.name) && /\b(hdg|hedged|h)\b/i.test(r.row.name));
+      const inCur = rows.filter((r) => new RegExp(`\\b${cur}\\b`, "i").test(r.row.name) || r.row.currency === cur);
+      if (hedged.length) rows = hedged; else if (inCur.length) rows = inCur;
     }
     if (!income) {
       const acc = rows.filter((r) => r.row.distribution_policy === "accumulating");
