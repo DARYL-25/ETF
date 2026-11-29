@@ -271,7 +271,7 @@ export default async function EtfPage({ params }: Props) {
             </div>
           ) : null}
         </div>
-        <div className="flex flex-wrap gap-2.5"><SaveToWatchlist etfKey={key} /><CompareToggle isin={key} wide /><Link className="btn btn-primary" href={`/assistant?q=${encodeURIComponent(`Find ETFs similar to ${row.name}`)}`}>{t("Find similar")}</Link></div>
+        <div className="flex flex-wrap gap-2.5"><SaveToWatchlist etfKey={key} /><CompareToggle isin={key} wide /><Link className="btn btn-primary" rel="nofollow" href={`/assistant?q=${encodeURIComponent(`Find ETFs similar to ${row.name}`)}`}>{t("Find similar")}</Link></div>
       </header>
 
       <section className="panel p-5 sm:p-6" aria-label={t("Key figures")}>

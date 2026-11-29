@@ -5,6 +5,8 @@ import { formatMoney } from "@/lib/format";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 export const alt = "ETF facts";
+// Rendered once a day per fund, then served from the CDN: crawlers asked for thousands of these.
+export const revalidate = 86400;
 
 export default async function Image({ params }: { params: Promise<{ isin: string }> }) {
   const row = await getEtf((await params).isin);

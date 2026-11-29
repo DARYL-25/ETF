@@ -12,6 +12,18 @@ import { query } from "@/lib/db/client";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Which ETFs hold a company" };
 
+// The coverage line counts distinct securities across every holding, which is slow. The data changes once a day,
+// so each server instance keeps the answer for an hour instead of recounting on every request.
+let coverageCache: { at: number; rows: Promise<{ etfs: number; securities: number }[]> } | null = null;
+function coverageCounts() {
+  if (!coverageCache || Date.now() - coverageCache.at > 3_600_000) {
+    const rows = query<{ etfs: number; securities: number }>("select (select count(*)::int from public.holdings_summary) as etfs, (select count(distinct holding_key)::int from public.holdings) as securities");
+    rows.catch(() => { coverageCache = null; });
+    coverageCache = { at: Date.now(), rows };
+  }
+  return coverageCache.rows;
+}
+
 const eur = (v: number | null) => (v === null ? MISSING : v >= 1e9 ? `€${(v / 1e9).toFixed(1)}bn` : `€${Math.round(v / 1e6)}m`);
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; key?: string }> }) {
@@ -21,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
     !q && !key ? getMostHeld(24) : [],
     q && !key ? searchSecurities(q.slice(0, 60)) : [],
     key ? getHolders(key.slice(0, 80)) : [],
-    query<{ etfs: number; securities: number }>("select (select count(*)::int from public.holdings_summary) as etfs, (select count(distinct holding_key)::int from public.holdings) as securities"),
+    coverageCounts(),
   ]);
   const security = holders[0];
   return (
