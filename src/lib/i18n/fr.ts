@@ -2423,4 +2423,6 @@ export const FR: Record<string, string> = {
   "Defence": "Défense",
   "Biotech": "Biotechnologies",
   "If you sign up to the newsletter, we keep your email address, the language you read the site in, where you signed up and the date. We use it only to send the newsletter, and you can unsubscribe at any time by replying to any issue or writing to the contact address in the legal notice.": "Si vous vous inscrivez à la newsletter, nous conservons votre adresse e-mail, la langue dans laquelle vous lisez le site, l'endroit où vous vous êtes inscrit et la date. Nous l'utilisons uniquement pour envoyer la newsletter, et vous pouvez vous désinscrire à tout moment en répondant à n'importe quel envoi ou en écrivant à l'adresse de contact des mentions légales.",
+  "Starting point from our rules, before the AI's adjustments": "Point de départ issu de nos règles, avant les ajustements de l'IA",
+  "From our rules": "Selon nos règles",
 };

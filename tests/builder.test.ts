@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { baselineAllocation, equityShare, readStrategy, roundWeights, withinLimits, SLEEVES, type Profile } from "@/lib/portfolio/builder";
+import { baselineAllocation, equityShare, keepRules, readStrategy, roundWeights, withinLimits, SLEEVES, type Profile } from "@/lib/portfolio/builder";
 
 const sum = (ws: { weight: number }[]) => ws.reduce((s, w) => s + w.weight, 0);
 const base = (p: Partial<Profile>) => baselineAllocation({ mode: "full", ...p } as Profile);
@@ -52,6 +52,14 @@ describe("portfolio builder rules", () => {
     const p = readStrategy({ mode: "quick", strategy: "J'ai 28 ans, diversifié entre plusieurs émetteurs" } as Profile);
     expect(p.age).toBe(28);
     expect(p.complexity).toBe("diversified");
+  });
+
+  it("rejects AI allocations that break the reader's wishes", () => {
+    const simple = { mode: "quick", complexity: "simple" } as Profile;
+    expect(keepRules([{ id: "world_all", weight: 75 }, { id: "theme:ai", weight: 25 }], simple)).toEqual([{ id: "world_all", weight: 100 }]);
+    expect(keepRules([{ id: "world_all", weight: 60 }, { id: "bonds_global", weight: 30 }, { id: "gold", weight: 10 }], simple)).toBeNull();
+    const themed = keepRules([{ id: "world_dev", weight: 70 }, { id: "theme:ai", weight: 30 }], { mode: "full", themes: ["ai"], complexity: "balanced" } as Profile);
+    expect(themed?.find((w) => w.id === "theme:ai")?.weight).toBe(10);
   });
 
   it("rounds to whole percentages and folds tiny lines into the largest", () => {

@@ -273,7 +273,9 @@ function BuiltPortfolio({ result, home }: { result: Result; home: string | null 
           <ol className="list-decimal space-y-1.5 pl-5">{[...result.plan, ...result.ai_plan].map((s) => <li key={s}>{s}</li>)}</ol>
         </section>
         <section className="panel p-5"><h3 className="mb-2 text-[1.1rem]">{t("Why this mix, and its risks")}</h3>
-          <ul className="list-disc space-y-1.5 pl-5">{result.reasons.map((r) => <li key={r}>{r}</li>)}{result.risks.map((r) => <li key={r} className="text-warn-ink">{r}</li>)}</ul>
+          {result.aiUsed && result.risks.length ? <ul className="list-disc space-y-1.5 pl-5">{result.risks.map((r) => <li key={r}>{r}</li>)}</ul> : null}
+          <p className="mb-1 mt-3 text-[0.85rem] font-semibold text-muted">{result.aiUsed ? t("Starting point from our rules, before the AI's adjustments") : t("From our rules")}</p>
+          <ul className="list-disc space-y-1 pl-5 text-[0.9rem] text-muted">{result.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
         </section>
       </div>
       <p className="max-w-[80ch] rounded-xl bg-warn-bg px-4 py-3 text-[0.88rem] text-warn-ink">{result.disclaimer}</p>

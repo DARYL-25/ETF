@@ -204,6 +204,26 @@ export function roundWeights(ws: Weight[], minimum = 3): Weight[] {
   return out;
 }
 
+const MAX_SLEEVES = { simple: 2, balanced: 5, diversified: 10 } as const;
+
+/**
+ * Checks an AI allocation against rules the AI is told but may not follow: no theme the reader did not ask for,
+ * at most 10% in any theme, at most as many funds as the simplicity they chose, and their asset-class limits.
+ * Returns the cleaned weights, or null when the allocation cannot be used.
+ */
+export function keepRules(ws: Weight[], p: Profile): Weight[] | null {
+  const allowed = new Set(Array.isArray(p.themes) ? p.themes : []);
+  let out = ws.filter((w) => !w.id.startsWith("theme:") || allowed.has(w.id.slice(6)));
+  out = out.map((w) => (w.id.startsWith("theme:") ? { ...w, weight: Math.min(w.weight, 10) } : w));
+  const core = out.filter((w) => !w.id.startsWith("theme:") && sleeveFor(w.id)?.cls === "equity").sort((a, b) => b.weight - a.weight)[0];
+  const lost = 100 - out.reduce((s, w) => s + w.weight, 0);
+  if (lost > 0) { if (!core) return null; core.weight += lost; }
+  const max = MAX_SLEEVES[known(p.complexity) ?? "diversified"];
+  if (out.length > max) return null;
+  out = roundWeights(out);
+  return withinLimits(out, p) ? out : null;
+}
+
 /** True when an allocation keeps every asset-class limit the reader set. */
 export function withinLimits(ws: Weight[], p: Profile): boolean {
   if (!p.assets || p.assets === "ai") return true;
@@ -301,8 +321,9 @@ export async function buildPortfolio(raw: Profile, home: LensCountry | null, lan
   let weights = base.weights, summary = "", risks: string[] = [], aiPlan: string[] = [], aiUsed = false;
   if (config) {
     const ai = await aiAdjust(p, base.weights, home, lang, config);
-    if (ai && withinLimits(ai.weights, p)) { weights = ai.weights; summary = ai.summary; risks = ai.risks; aiPlan = ai.plan; aiUsed = true; }
-    else if (ai) { summary = ai.summary; risks = ai.risks; aiPlan = ai.plan; aiUsed = true; }
+    const checked = ai ? keepRules(ai.weights, p) : null;
+    // The AI's allocation and its explanation go together: if the allocation breaks a rule, neither is shown.
+    if (ai && checked) { weights = checked; summary = ai.summary; risks = ai.risks; aiPlan = ai.plan; aiUsed = true; }
   }
 
   const fx = new Map((await query<{ c: string; rate: number }>("select distinct on (quote_currency) quote_currency as c, rate from public.fx_rates where base_currency = 'EUR' order by quote_currency, rate_date desc")).map((r) => [r.c, r.rate]));
