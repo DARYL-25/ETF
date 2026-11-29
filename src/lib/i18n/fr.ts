@@ -2166,4 +2166,13 @@ export const FR: Record<string, string> = {
   "Fill in your company, your name and a valid email address.": "Indiquez votre société, votre nom et une adresse e-mail valide.",
   "Requests cannot be received right now. Please try again later.": "Les demandes ne peuvent pas être reçues pour le moment. Réessayez plus tard.",
   "Your request could not be sent. Please try again in a moment.": "Votre demande n'a pas pu être envoyée. Réessayez dans un instant.",
+  "Loading the on-device AI: {pct}%": "Chargement de l'IA sur l'appareil : {pct} %",
+  "On my device, free and private": "Sur mon appareil, gratuite et privée",
+  "Online AI": "IA en ligne",
+  "Runs {model}, an open-source model, in your browser. The first time, it downloads about {gb} GB; after that it starts from your browser's cache. Your question is not sent to any AI provider.": "Fait tourner {model}, un modèle open source, dans votre navigateur. La première fois, il télécharge environ {gb} Go ; ensuite, il démarre depuis le cache de votre navigateur. Votre question n'est envoyée à aucun prestataire d'IA.",
+  "The on-device AI could not start in this browser. The list still comes from our database.": "L'IA sur l'appareil n'a pas pu démarrer dans ce navigateur. La liste vient toujours de notre base de données.",
+  "This browser cannot run AI on the device. Try a recent Chrome or Edge on a computer.": "Ce navigateur ne peut pas faire tourner l'IA sur l'appareil. Essayez un Chrome ou un Edge récent sur ordinateur.",
+  "Which AI explains the results": "Quelle IA explique les résultats",
+  "Written on your device by an open-source AI from database results, and it can make mistakes.": "Rédigé sur votre appareil par une IA open source à partir des résultats de la base, et elle peut se tromper.",
+  "If you choose the on-device AI, the model runs in your browser: your question is not sent to any AI provider. The model files are downloaded from Hugging Face, which sees your address like any website you visit.": "Si vous choisissez l'IA sur l'appareil, le modèle tourne dans votre navigateur : votre question n'est envoyée à aucun prestataire d'IA. Les fichiers du modèle sont téléchargés depuis Hugging Face, qui voit votre adresse comme tout site que vous visitez.",
 };

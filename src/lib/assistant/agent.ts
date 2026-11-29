@@ -6,6 +6,7 @@ import { findBestEtfs, taxNotesHref, type Ranked } from "./rank";
 import { TAX_CHECKED_ON, taxCountry } from "@/lib/tax/content";
 import { lensCountry } from "@/lib/lens";
 import { aiChat, aiConfig, type AiTurn } from "@/lib/ai/provider";
+import { plainText } from "@/lib/ai/plain";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 export type AssistantReply = { text: string; aiUsed: boolean; etfs: Ranked[]; applied: string[]; notChecked: string[]; lessons: { slug: string; title: string }[]; theme?: { slug: string; label: string } | null; taxHref?: string | null };
@@ -45,7 +46,11 @@ function academyHits(topic: string) {
 const NO_KEY_NOTE = "AI explanations are not switched on yet, so this list comes from the search rules alone.";
 
 /** Works with no AI at all: the ranked list comes from the database either way. */
-export async function answer(messages: ChatMessage[], fetchFn: typeof fetch = fetch, lens: string | null = null, lang: "en" | "fr" = "en"): Promise<AssistantReply> {
+/**
+ * useServerAi false: the reader runs the open-source model on their own device, so the server returns the ranked
+ * list without calling any AI provider, and the browser writes the explanation.
+ */
+export async function answer(messages: ChatMessage[], fetchFn: typeof fetch = fetch, lens: string | null = null, lang: "en" | "fr" = "en", useServerAi = true): Promise<AssistantReply> {
   const latest = messages.at(-1)?.content ?? "";
   const config = aiConfig();
   // The reader's chosen country applies unless the question names another one.
@@ -56,6 +61,11 @@ export async function answer(messages: ChatMessage[], fetchFn: typeof fetch = fe
   // When the question names a theme, the reply links to that theme's page, where every fund on it is listed.
   const themed = outcome.intent.categories.map((c) => themeBySlug(c)).find((x) => x && x.kind !== "region");
   const base = { etfs: outcome.results, applied: outcome.applied, notChecked: outcome.notChecked, lessons, theme: themed ? { slug: themed.slug, label: themed.label } : null, taxHref: taxNotesHref(outcome.intent.investorCountry) };
+
+  if (!useServerAi) {
+    const text = outcome.results.length ? `Found ${outcome.total} ETFs matching your request, ranked below by fee, size and data available.` : "No ETF matched. Try naming an index, a region or an asset class.";
+    return { ...base, text, aiUsed: false };
+  }
 
   if (!config) {
     const text = outcome.results.length
@@ -71,7 +81,7 @@ export async function answer(messages: ChatMessage[], fetchFn: typeof fetch = fe
     const reply = await aiChat({ system, turns, tools: TOOLS, config, fetchFn });
     if (!reply.ok) return { ...base, text: `The AI explanation is unavailable right now (status ${reply.status}). The list below still comes from the database.`, aiUsed: false };
     if (!reply.toolCalls.length) {
-      return { etfs: shown.results, applied: shown.applied, notChecked: shown.notChecked, lessons, text: reply.text, aiUsed: true };
+      return { etfs: shown.results, applied: shown.applied, notChecked: shown.notChecked, lessons, text: plainText(reply.text), aiUsed: true };
     }
     turns.push({ role: "assistant", text: reply.text, toolCalls: reply.toolCalls });
     const results = [];

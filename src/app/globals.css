@@ -367,8 +367,9 @@ a.panel:hover { transform: translateY(-2px); border-color: var(--pine); box-shad
 .card-lift:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgb(10 42 94 / 35%); }
 .grow-bar { transform-origin: left center; }
 .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--cloud); }
+.seg > button:disabled { opacity: 0.45; cursor: not-allowed; }
 .seg > button, .seg > a { border: 0; cursor: pointer; border-radius: 9px; padding: 0.45rem 0.85rem; font-weight: 600; font-size: 0.85rem; color: var(--ink); background: transparent; text-decoration: none; transition: background-color 140ms, color 140ms; }
-.seg > [aria-pressed="true"], .seg > [aria-selected="true"], .seg > [aria-current="page"] { background: var(--navy); color: var(--navy-ink); }
+.seg > [aria-pressed="true"], .seg > [aria-selected="true"], .seg > [aria-checked="true"], .seg > [aria-current="page"] { background: var(--navy); color: var(--navy-ink); }
 .seg-dark { background: rgb(255 255 255 / 8%); }
 .seg-dark > button { color: var(--ice); }
 .seg-dark > [aria-pressed="true"], .seg-dark > [aria-selected="true"] { background: #fff; color: #0a2a5e; }
@@ -403,3 +404,5 @@ input[type="range"] { accent-color: var(--pine); }
   .rise { animation: arrive 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 }
 @media (prefers-reduced-motion: reduce) { .card-lift { transition: none; } .card-lift:hover { transform: none; } }
+
+.seg > button:has(svg) { display: inline-flex; align-items: center; gap: 6px; }

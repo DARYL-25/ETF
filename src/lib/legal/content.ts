@@ -60,6 +60,7 @@ export const LEGAL_PAGES: LegalPage[] = [
       ] },
       { heading: "The assistant", paragraphs: [
         "When you ask the assistant a question, the text of your question, and the country you selected if any, are sent through Vercel's AI Gateway to a provider that runs the open-source AI model writing the answer. That provider may keep the text for a limited time under its own terms. Do not put personal information in a question.",
+        "If you choose the on-device AI, the model runs in your browser: your question is not sent to any AI provider. The model files are downloaded from Hugging Face, which sees your address like any website you visit.",
       ] },
       { heading: "Who else handles data", paragraphs: [
         "We rely on a few providers to run the service: Vercel to host the site and route assistant questions, Supabase for accounts and the database, Stripe for payments, and the AI provider that runs the assistant's model. Each handles data only to provide that service.",
