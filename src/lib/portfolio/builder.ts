@@ -85,7 +85,8 @@ export function readStrategy(p: Profile): Profile {
   const s = p.strategy ?? "";
   if (!s) return p;
   const out: Profile = { ...p };
-  const themes = THEME_SLUGS.filter((slug) => new RegExp(`\\b${slug.replace("-", "[- ]?")}\\b`, "i").test(s) || (slug === "ai" && /\b(ai|ia|artificial intelligence|intelligence artificielle)\b/i.test(s)) || (slug === "technology" && /\b(tech|technolog)/i.test(s)) || (slug === "healthcare" && /\b(health|santé|sante)/i.test(s)));
+  // "AI" needs care: the French "j'ai" (I have) must not read as artificial intelligence.
+  const themes = THEME_SLUGS.filter((slug) => (slug === "ai" ? /\b(ai|ia)\b|artificial intelligence|intelligence artificielle/i.test(s.replace(/\b(j|n|qu)['’]ai\b/gi, " ")) : new RegExp(`\\b${slug.replace("-", "[- ]?")}\\b`, "i").test(s)) || (slug === "technology" && /\b(tech|technolog)/i.test(s)) || (slug === "healthcare" && /\b(health|santé|sante)/i.test(s)));
   if (!out.themes && themes.length) out.themes = themes;
   if (!known(out.ethics)) out.ethics = wants(s, /\b(halal|shariah|islamic|islamique)\b/i) ? "shariah" : wants(s, /\b(esg|sustainab|durable|responsable|ethic|éthique)/i) ? "esg" : out.ethics;
   if (!known(out.withdrawals) && wants(s, /\b(income|revenu|dividend|rente|retrait|withdraw)/i)) out.withdrawals = "regular";

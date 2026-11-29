@@ -51,6 +51,8 @@ describe("portfolio builder rules", () => {
   it("reads age and a wish to spread across providers in French", () => {
     const p = readStrategy({ mode: "quick", strategy: "J'ai 28 ans, diversifié entre plusieurs émetteurs" } as Profile);
     expect(p.age).toBe(28);
+    expect(p.themes).toBeUndefined();
+    expect(readStrategy({ mode: "quick", strategy: "J'ai 30 ans et j'aime l'IA" } as Profile).themes).toEqual(["ai"]);
     expect(p.complexity).toBe("diversified");
   });
 
