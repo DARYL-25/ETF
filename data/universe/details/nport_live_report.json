@@ -1,5 +1,5 @@
 {
- "on": "2026-11-28",
+ "on": "2026-11-29",
  "series": 4524,
  "registrants": 256,
  "registrants_failed": [],
@@ -10,7 +10,7 @@
  "already_newer": 0,
  "other_series": 0,
  "errors": [],
- "read_through": "2026-11-27",
+ "read_through": "2026-11-28",
  "etfs_with_sec_holdings": 3992,
  "newest_as_of": "2026-10-31",
  "oldest_as_of": "2026-05-31"
