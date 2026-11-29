@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { query } from "@/lib/db/client";
-import { aiChat, type AiConfig } from "@/lib/ai/provider";
+import { aiChat, type AiConfig, type AiTurn } from "@/lib/ai/provider";
 import { plainText } from "@/lib/ai/plain";
 import { findBestEtfs, type Ranked } from "@/lib/assistant/rank";
 import type { Intent } from "@/lib/assistant/intent";
@@ -244,9 +244,9 @@ You get the reader's PROFILE (answers to a questionnaire or a short description;
 Return only JSON, no other text:
 {"sleeves":[{"id":"<catalog id>","weight":<whole percent>,"why":"<one short reason>"}],"summary":"<4 to 6 sentences>","risks":["<risk>"],"plan":["<step>"]}
 Rules:
-- Use only ids from CATALOG, or "theme:<slug>" with a slug from THEMES. Weights are whole numbers that add up to 100. At most 10 sleeves.
+- Use only ids from CATALOG, or "theme:<slug>" with a slug from ALLOWED_THEMES (none when it is empty). Weights are whole numbers that add up to 100. Never use more than MAX_FUNDS sleeves.
 - Keep every HARD_LIMITS bound. Start from BASELINE and change it only for a reason found in the profile, and say that reason in "why".
-- Respect the complexity wish: "simple" means one or two funds; "balanced" three to five; "diversified" up to ten.
+- MAX_FUNDS comes from the reader's wish for a simple or diversified portfolio: keep to it even if more funds would diversify further. At most 10% in any theme.
 - A young reader with a long horizon can take more risk; a short horizon, a wish to protect capital or a stated low risk calls for less. Never put more than 25% in a single theme or sector.
 - "summary": explain the logic for this reader in plain words. "risks": 2 to 4 honest risks of this allocation, including what happens if today's market leaders (such as large technology) stop leading. "plan": 3 to 6 practical steps to put it in place and maintain it (savings plan, rebalancing, checking the broker, tax).
 - Never promise returns. Never say "you should buy". Plain text inside the strings, no markdown.`;
@@ -265,17 +265,22 @@ export type BuildResult = {
 async function aiAdjust(p: Profile, base: Weight[], home: LensCountry | null, lang: "en" | "fr", config: AiConfig) {
   const catalog = SLEEVES.map((s) => ({ id: s.id, label: s.label, asset_class: s.cls }));
   const limits = p.assets && p.assets !== "ai" ? p.assets : "none";
-  const user = JSON.stringify({ PROFILE: p, HOME_COUNTRY: home?.name ?? "not given", BASELINE: base, HARD_LIMITS: limits, CATALOG: catalog, THEMES: THEME_SLUGS });
-  const reply = await aiChat({ system: `${SYSTEM}\nWrite the strings in ${lang === "fr" ? "French" : "English"}.`, turns: [{ role: "user", text: user }], maxTokens: 2200, config });
-  if (!reply.ok) return null;
-  const json = reply.text.slice(reply.text.indexOf("{"), reply.text.lastIndexOf("}") + 1);
-  try {
-    const parsed = aiOut.parse(JSON.parse(json));
-    const weights = roundWeights(parsed.sleeves.filter((s) => sleeveFor(s.id)).map((s) => ({ id: s.id, weight: s.weight, why: s.why })));
-    return { weights, summary: plainText(parsed.summary), risks: parsed.risks.map(plainText), plan: parsed.plan.map(plainText) };
-  } catch {
-    return null;
+  const user = JSON.stringify({ PROFILE: p, HOME_COUNTRY: home?.name ?? "not given", BASELINE: base, HARD_LIMITS: limits, MAX_FUNDS: MAX_SLEEVES[known(p.complexity) ?? "diversified"], ALLOWED_THEMES: Array.isArray(p.themes) ? p.themes : [], CATALOG: catalog });
+  const system = `${SYSTEM}\nWrite the strings in ${lang === "fr" ? "French" : "English"}.`;
+  const turns: AiTurn[] = [{ role: "user", text: user }];
+  // One retry: when the first answer breaks a rule, the model is told which one and asked again.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const reply = await aiChat({ system, turns, maxTokens: 2200, config });
+    if (!reply.ok) return null;
+    const json = reply.text.slice(reply.text.indexOf("{"), reply.text.lastIndexOf("}") + 1);
+    try {
+      const parsed = aiOut.parse(JSON.parse(json));
+      const weights = keepRules(roundWeights(parsed.sleeves.filter((s) => sleeveFor(s.id)).map((s) => ({ id: s.id, weight: s.weight, why: s.why }))), p);
+      if (weights) return { weights, summary: plainText(parsed.summary), risks: parsed.risks.map(plainText), plan: parsed.plan.map(plainText) };
+    } catch { /* unreadable answer: retried below */ }
+    turns.push({ role: "assistant", text: reply.text }, { role: "user", text: `That answer breaks the rules: use at most ${MAX_SLEEVES[known(p.complexity) ?? "diversified"]} sleeves, only themes from ALLOWED_THEMES, at most 10% per theme, keep HARD_LIMITS, and return only the JSON.` });
   }
+  return null;
 }
 
 const SECTOR_WORDS = /\b(banks?|insurance|utilities|technology|tech|health ?care|oil|gas|energy|telecom\w*|media|retail|chemicals|construction|automobiles?|basic resources|industrials?|food|travel|real estate|financials?|personal|optimised|consumer|materials|semiconductors?|equal weight|leveraged|esg|sri|paris|climate)\b/i;
@@ -320,10 +325,9 @@ export async function buildPortfolio(raw: Profile, home: LensCountry | null, lan
   const base = baselineAllocation(p);
   let weights = base.weights, summary = "", risks: string[] = [], aiPlan: string[] = [], aiUsed = false;
   if (config) {
+    // The AI's allocation and its explanation go together: if the allocation still breaks a rule, neither is shown.
     const ai = await aiAdjust(p, base.weights, home, lang, config);
-    const checked = ai ? keepRules(ai.weights, p) : null;
-    // The AI's allocation and its explanation go together: if the allocation breaks a rule, neither is shown.
-    if (ai && checked) { weights = checked; summary = ai.summary; risks = ai.risks; aiPlan = ai.plan; aiUsed = true; }
+    if (ai) { weights = ai.weights; summary = ai.summary; risks = ai.risks; aiPlan = ai.plan; aiUsed = true; }
   }
 
   const fx = new Map((await query<{ c: string; rate: number }>("select distinct on (quote_currency) quote_currency as c, rate from public.fx_rates where base_currency = 'EUR' order by quote_currency, rate_date desc")).map((r) => [r.c, r.rate]));
