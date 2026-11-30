@@ -95,7 +95,7 @@ const q = (v: unknown): string => {
 
 /** Builds idempotent-free insert SQL for an empty database. Same SQL for local and Supabase. */
 /** Public data tables, in an order that is safe to empty together. User tables never reference them. */
-export const PUBLIC_DATA_TABLES = ["universe_exposures", "universe_monthly_returns", "holdings", "holdings_summary", "universe_prices", "universe_details", "universe_etfs", "fund_top_holdings", "fund_prices", "fund_exposures", "metric_observations", "share_class_fees", "listings", "share_classes", "fund_categories", "fund_index_relationships", "funds", "categories", "indices", "exchanges", "issuers", "fx_rates", "data_sources"];
+export const PUBLIC_DATA_TABLES = ["fund_registrations", "account_eligibility", "universe_exposures", "universe_monthly_returns", "holdings", "holdings_summary", "universe_prices", "universe_details", "universe_etfs", "fund_top_holdings", "fund_prices", "fund_exposures", "metric_observations", "share_class_fees", "listings", "share_classes", "fund_categories", "fund_index_relationships", "funds", "categories", "indices", "exchanges", "issuers", "fx_rates", "data_sources"];
 
 /** The seed as separate statements, wrapped in begin and commit. */
 export function buildSeedStatements(root: string): string[] {
@@ -400,6 +400,24 @@ export function buildSeedStatements(root: string): string[] {
       const [key, fee, feeType, aum, aumCurrency, asOf, , source, url] = parseLine(line);
       const n = (v: string) => (v === "" ? "null" : String(Number(v)));
       out.push(`insert into public.universe_details (etf_key, fee_pct, fee_type, fee_as_of, aum, aum_currency, aum_as_of, aum_level, source, source_url) select ${q(key)}, ${n(fee)}, ${q(feeType)}, ${q(asOf)}, ${n(aum)}, ${q(aumCurrency)}, ${q(asOf)}, 'fund', ${q(source)}, ${q(url)} where exists (select 1 from public.universe_etfs u where u.etf_key = ${q(key)}) on conflict (etf_key) do nothing;`);
+    }
+  }
+
+  // Where funds may be sold, and which accounts can hold them, from scripts/universe/availability.py.
+  const regPath = join(root, "data/universe/registrations.csv.gz");
+  if (existsSync(regPath)) {
+    const lines = gunzipSync(readFileSync(regPath)).toString("utf8").trim().split(/\r?\n/).slice(1);
+    for (let i = 0; i < lines.length; i += 2000) {
+      const values = lines.slice(i, i + 2000).map((line) => { const [isin, country, source, asOf] = parseLine(line); return `(${q(isin)}, ${q(country)}, ${q(source)}, ${asOf ? `${q(asOf)}::date` : "null"})`; });
+      out.push(`insert into public.fund_registrations (isin, country, source, as_of) values\n${values.join(",\n")} on conflict do nothing;`);
+    }
+  }
+  const accountPath = join(root, "data/universe/accounts.csv.gz");
+  if (existsSync(accountPath)) {
+    const lines = gunzipSync(readFileSync(accountPath)).toString("utf8").trim().split(/\r?\n/).slice(1);
+    for (let i = 0; i < lines.length; i += 2000) {
+      const values = lines.slice(i, i + 2000).map((line) => { const [isin, account, eligible, source, url, asOf] = parseLine(line); return `(${q(isin)}, ${q(account)}, ${eligible === "t"}, ${q(source)}, ${q(url || null)}, ${asOf ? `${q(asOf)}::date` : "null"})`; });
+      out.push(`insert into public.account_eligibility (isin, account, eligible, source, source_url, as_of) values\n${values.join(",\n")} on conflict do nothing;`);
     }
   }
 
