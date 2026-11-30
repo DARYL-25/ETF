@@ -30,6 +30,12 @@ export const profileSchema = z.object({
   assets: z.object({ equity: range, bonds: range, money_market: range, gold: range, real_estate: range }).partial().or(z.literal("ai")).optional(),
   regions: z.object({ us: pct, europe: pct, switzerland: pct, japan: pct, asia_pacific: pct, emerging: pct }).partial().or(z.literal("ai")).optional(),
   themes: z.array(z.string().max(40)).max(8).or(z.literal("ai")).optional(),
+  /** The AI may add themes of its own on top of the ones chosen. */
+  themesAi: z.boolean().optional(),
+  /** Where the investor lives (ISO code). Funds known not to be offered there are left out. */
+  country: z.string().regex(/^[A-Z]{2}$/).or(z.literal("")).optional(),
+  /** The account the portfolio goes in: some, like a French PEA, only hold certain funds. */
+  account: z.enum(["standard", "pea", "assurance_vie", "pillar3a"]).or(unknown).optional(),
   avoid: z.array(z.string().max(40)).max(8).optional(),
   styles: z.array(z.enum(["growth", "dividend", "value", "quality", "low_volatility", "small_caps", "blend"])).max(7).or(unknown).optional(),
   ethics: z.enum(["none", "esg", "shariah"]).or(unknown).optional(),
@@ -91,6 +97,7 @@ export function readStrategy(p: Profile): Profile {
   if (!known(out.ethics)) out.ethics = wants(s, /\b(halal|shariah|islamic|islamique)\b/i) ? "shariah" : wants(s, /\b(esg|sustainab|durable|responsable|ethic|éthique)/i) ? "esg" : out.ethics;
   if (!known(out.withdrawals) && wants(s, /\b(income|revenu|dividend|rente|retrait|withdraw)/i)) out.withdrawals = "regular";
   if (!known(out.complexity)) out.complexity = wants(s, /\b(simple|one (fund|etf)|un seul|lazy|paresseux)/i) ? "simple" : wants(s, /(several|many|multiple|different|plusieurs|différents) (etf )?(providers|issuers|émetteurs|fournisseurs|etfs?)|diversifi\w* (across|among|entre)/i) ? "diversified" : out.complexity;
+  if (!known(out.account)) out.account = wants(s, /\bpea\b/i) ? "pea" : wants(s, /assurance[- ]vie/i) ? "assurance_vie" : wants(s, /\b(3a|pilier 3|pillar 3|säule 3)/i) ? "pillar3a" : out.account;
   if (!known(out.age)) { const m = s.match(/\b(1[89]|[2-9]\d)\s*(ans|years?|yo|-year-old)\b/i); if (m) out.age = Number(m[1]); }
   if (!known(out.risk)) out.risk = wants(s, /\b(aggressive|agressif|high risk|risque élevé|max(imum)? growth)/i) ? 5 : wants(s, /\b(prudent|cautious|low risk|faible risque|conservative|sécurit)/i) ? 2 : out.risk;
   const styles = new Set(Array.isArray(out.styles) ? out.styles : []);
@@ -207,13 +214,19 @@ export function roundWeights(ws: Weight[], minimum = 3): Weight[] {
 
 const MAX_SLEEVES = { simple: 2, balanced: 5, diversified: 10 } as const;
 
+/** Themes the AI may use: those the reader chose, plus any theme when they let the AI complete the choice. */
+export function allowedThemes(p: Profile): string[] {
+  const chosen = Array.isArray(p.themes) ? p.themes.filter((x) => (THEME_SLUGS as readonly string[]).includes(x)) : [];
+  return p.themesAi || p.themes === "ai" ? [...THEME_SLUGS] : chosen;
+}
+
 /**
  * Checks an AI allocation against rules the AI is told but may not follow: no theme the reader did not ask for,
  * at most 10% in any theme, at most as many funds as the simplicity they chose, and their asset-class limits.
  * Returns the cleaned weights, or null when the allocation cannot be used.
  */
 export function keepRules(ws: Weight[], p: Profile): Weight[] | null {
-  const allowed = new Set(Array.isArray(p.themes) ? p.themes : []);
+  const allowed = new Set(allowedThemes(p));
   let out = ws.filter((w) => !w.id.startsWith("theme:") || allowed.has(w.id.slice(6)));
   out = out.map((w) => (w.id.startsWith("theme:") ? { ...w, weight: Math.min(w.weight, 10) } : w));
   const core = out.filter((w) => !w.id.startsWith("theme:") && sleeveFor(w.id)?.cls === "equity").sort((a, b) => b.weight - a.weight)[0];
@@ -245,7 +258,8 @@ You get the reader's PROFILE (answers to a questionnaire or a short description;
 Return only JSON, no other text:
 {"sleeves":[{"id":"<catalog id>","weight":<whole percent>,"why":"<one short reason>"}],"summary":"<4 to 6 sentences>","risks":["<risk>"],"plan":["<step>"]}
 Rules:
-- Use only ids from CATALOG, or "theme:<slug>" with a slug from ALLOWED_THEMES (none when it is empty). Weights are whole numbers that add up to 100. Never use more than MAX_FUNDS sleeves.
+- Use only ids from CATALOG, or "theme:<slug>" with a slug from ALLOWED_THEMES (none when it is empty). Keep every theme in THEMES_CHOSEN; add another allowed theme only when the profile gives a reason for it.
+- ACCOUNT "pea" is a French PEA: it holds share funds only, so put bonds, gold or cash only if the profile needs them and say they go in another account. Weights are whole numbers that add up to 100. Never use more than MAX_FUNDS sleeves.
 - Keep every HARD_LIMITS bound. Start from BASELINE and change it only for a reason found in the profile, and say that reason in "why".
 - MAX_FUNDS comes from the reader's wish for a simple or diversified portfolio: keep to it even if more funds would diversify further. At most 10% in any theme.
 - A young reader with a long horizon can take more risk; a short horizon, a wish to protect capital or a stated low risk calls for less. Never put more than 25% in a single theme or sector.
@@ -256,6 +270,8 @@ export type BuiltHolding = {
   sleeve: string; sleeve_label: string; asset_class: AssetClass; weight: number; why: string | null;
   key: string; name: string; isin: string | null; ticker: string | null; issuer: string | null; fee_pct: number | null; size_eur: number | null;
   currency: string | null; income: string | null; nav: number | null; nav_currency: string | null; amount: number | null; monthly: number | null; quantity: number | null;
+  /** True when this fund cannot go in the account the reader chose (a PEA), so it needs another account. */
+  outside_account: boolean;
 };
 export type BuildResult = {
   holdings: BuiltHolding[]; classes: Record<AssetClass, number>; blended_fee_pct: number | null; currency: string;
@@ -266,7 +282,7 @@ export type BuildResult = {
 async function aiAdjust(p: Profile, base: Weight[], home: LensCountry | null, lang: "en" | "fr", config: AiConfig) {
   const catalog = SLEEVES.map((s) => ({ id: s.id, label: s.label, asset_class: s.cls }));
   const limits = p.assets && p.assets !== "ai" ? p.assets : "none";
-  const user = JSON.stringify({ PROFILE: p, HOME_COUNTRY: home?.name ?? "not given", BASELINE: base, HARD_LIMITS: limits, MAX_FUNDS: MAX_SLEEVES[known(p.complexity) ?? "diversified"], ALLOWED_THEMES: Array.isArray(p.themes) ? p.themes : [], CATALOG: catalog });
+  const user = JSON.stringify({ PROFILE: p, HOME_COUNTRY: home?.name ?? "not given", ACCOUNT: known(p.account) ?? "not given", BASELINE: base, HARD_LIMITS: limits, MAX_FUNDS: MAX_SLEEVES[known(p.complexity) ?? "diversified"], ALLOWED_THEMES: allowedThemes(p), THEMES_CHOSEN: Array.isArray(p.themes) ? p.themes : [], CATALOG: catalog });
   const system = `${SYSTEM}\nWrite the strings in ${lang === "fr" ? "French" : "English"}.`;
   const turns: AiTurn[] = [{ role: "user", text: user }];
   // One retry: when the first answer breaks a rule, the model is told which one and asked again.
@@ -287,18 +303,28 @@ async function aiAdjust(p: Profile, base: Weight[], home: LensCountry | null, la
 const SECTOR_WORDS = /\b(banks?|insurance|utilities|technology|tech|health ?care|oil|gas|energy|telecom\w*|media|retail|chemicals|construction|automobiles?|basic resources|industrials?|food|travel|real estate|financials?|personal|optimised|consumer|materials|semiconductors?|equal weight|leveraged|esg|sri|paris|climate)\b/i;
 
 /** The best-ranked fund for one building block, avoiding issuers already used when the reader wants to spread them. */
-async function pickFund(sleeve: Sleeve, p: Profile, home: LensCountry | null, usedIssuers: Set<string>): Promise<Ranked | null> {
+async function pickFund(sleeve: Sleeve, p: Profile, home: LensCountry | null, usedIssuers: Set<string>): Promise<{ pick: Ranked; outside: boolean } | null> {
+  const pea = known(p.account) === "pea";
   const income = known(p.withdrawals) === "regular" || (known(p.goals) ?? []).includes("income") || (Array.isArray(p.styles) && p.styles.includes("dividend"));
   const spread = known(p.complexity) === "diversified";
-  for (const search of sleeve.searches) {
+  // In a PEA, the funds built for it ("PEA" in the name) are tried first, and a fund that is not eligible is kept
+  // only as a last resort, marked as belonging in another account.
+  const peaFirst = pea && sleeve.cls === "equity";
+  const searches = peaFirst ? [...(PEA_SEARCHES[sleeve.id] ?? []), ...sleeve.searches] : sleeve.searches;
+  let fallback: { pick: Ranked; outside: boolean } | null = null;
+  for (const search of searches) {
     const intent: Intent = {
       text: sleeve.label, index: search.index ?? null, investorCountry: home?.name ?? null, distribution: income ? "distributing" : null,
-      hedged: null, replication: null, assetClass: search.assetClass ?? null, categories: search.categories ?? [], issuer: null, ucitsOnly: true, keywords: search.keywords ?? [],
+      hedged: null, replication: null, assetClass: search.assetClass ?? null, categories: search.categories ?? [], issuer: null, ucitsOnly: home?.code !== "US", keywords: search.keywords ?? [],
+      registeredIn: home?.code ?? null, account: pea && sleeve.cls === "equity" ? "fr_pea" : null,
     };
     const found = await findBestEtfs(intent, 15);
     let rows = found.results.filter((r) => r.row.headline_fee_pct !== null);
     if (!rows.length) rows = found.results;
     if (!rows.length) continue;
+    // A share class that is not listed on any exchange cannot be bought through a broker.
+    const listed = rows.filter((r) => !/\bunlisted\b/i.test(r.row.name));
+    if (listed.length) rows = listed;
     // A sleeve for a whole market must not land on a sector fund that follows a variant of the same index.
     if (!sleeve.id.startsWith("theme:") && sleeve.cls === "equity" && sleeve.id !== "world_esg" && sleeve.id !== "world_shariah") {
       const broad = rows.filter((r) => !SECTOR_WORDS.test(r.row.name));
@@ -316,10 +342,24 @@ async function pickFund(sleeve: Sleeve, p: Profile, home: LensCountry | null, us
       if (acc.length && known(p.withdrawals) !== "regular") rows = [...acc, ...rows.filter((r) => !acc.includes(r))];
     }
     const pick = (spread ? rows.find((r) => !usedIssuers.has(r.row.issuer_name ?? "")) : null) ?? rows[0];
-    return pick;
+    // A PEA holds share funds only, and only those Euronext or the issuer lists as eligible.
+    const outside = pea && (sleeve.cls !== "equity" || found.accountMatched === false);
+    if (!peaFirst || !outside) return { pick, outside };
+    fallback ??= { pick, outside };
   }
-  return null;
+  return fallback;
 }
+
+const PEA_SEARCHES: Record<string, Sleeve["searches"]> = {
+  world_all: [{ keywords: ["PEA", "world"] }, { keywords: ["PEA", "monde"] }, { index: "msci-world" }],
+  world_dev: [{ keywords: ["PEA", "world"] }, { keywords: ["PEA", "monde"] }],
+  world_esg: [{ keywords: ["PEA", "world"] }, { keywords: ["PEA", "monde"] }],
+  emerging: [{ keywords: ["PEA", "emerg"] }],
+  us: [{ keywords: ["PEA", "S&P 500"] }],
+  europe: [{ keywords: ["PEA", "Europe"] }],
+  japan: [{ keywords: ["PEA", "Japan"] }, { keywords: ["PEA", "Japon"] }],
+  asia_pacific: [{ keywords: ["PEA", "Asia"] }, { keywords: ["PEA", "Asie"] }],
+};
 
 export async function buildPortfolio(raw: Profile, home: LensCountry | null, lang: "en" | "fr", config: AiConfig | null): Promise<BuildResult> {
   const p = readStrategy(raw);
@@ -343,9 +383,9 @@ export async function buildPortfolio(raw: Profile, home: LensCountry | null, lan
   for (const w of weights) {
     const sleeve = sleeveFor(w.id);
     if (!sleeve) continue;
-    const pick = await pickFund(sleeve, p, home, used);
-    if (!pick) { missing.push(sleeve.label); continue; }
-    const r = pick.row;
+    const picked = await pickFund(sleeve, p, home, used);
+    if (!picked) { missing.push(sleeve.label); continue; }
+    const r = picked.pick.row;
     if (r.issuer_name) used.add(r.issuer_name);
     const amount = (initial * w.weight) / 100;
     const navEur = r.nav && r.nav_currency && fx.get(r.nav_currency) ? r.nav / fx.get(r.nav_currency)! : null;
@@ -355,6 +395,7 @@ export async function buildPortfolio(raw: Profile, home: LensCountry | null, lan
       key: r.etf_key ?? r.isin ?? "", name: r.name, isin: r.isin, ticker: r.ticker, issuer: r.issuer_name, fee_pct: r.headline_fee_pct, size_eur: r.fund_aum_eur ?? r.size_eur ?? null,
       currency: r.currency, income: r.distribution_policy, nav: r.nav, nav_currency: r.nav_currency,
       amount: Math.round(amount), monthly: p.monthly ? Math.round((p.monthly * w.weight) / 100) : null, quantity: navEur ? Number((amountEur / navEur).toFixed(4)) : null,
+      outside_account: picked.outside,
     });
   }
   // A block with no fund in the database passes its weight to the largest line.
@@ -384,7 +425,13 @@ export function implementationPlan(p: Profile, holdings: BuiltHolding[], currenc
   } else steps.push({ text: "Adding a fixed amount every month (a savings plan) spreads your entry over time and builds the habit.", vars: {} });
   if (holdings.length > 1) steps.push({ text: "Once a year, or when a line drifts more than 5 points from its target, bring it back. Use new money first, so you sell less.", vars: {} });
   if (known(p.withdrawals) === "regular") steps.push({ text: "Take withdrawals from the money-market line and from distributions first, and refill it when shares are up, so you rarely sell after a fall.", vars: {} });
-  if (home?.code === "FR") steps.push({ text: "In France, check which funds a PEA can hold: shares funds domiciled in the EU often can, bond and gold funds cannot.", vars: {} });
+  const account = known(p.account);
+  if (account === "pea") {
+    steps.push({ text: "The share funds were chosen among those Euronext Paris or their issuer lists as eligible for a PEA. Confirm with your broker before buying.", vars: {} });
+    if (holdings.some((h) => h.outside_account)) steps.push({ text: "Lines marked \"Outside the PEA\" cannot go in it: hold them in an ordinary securities account (CTO) or an assurance-vie.", vars: {} });
+  } else if (account === "assurance_vie") steps.push({ text: "In an assurance-vie you can only buy the funds your insurer offers. Check your contract's fund list and use the closest fund it has for each line.", vars: {} });
+  else if (account === "pillar3a") steps.push({ text: "A pillar 3a account can only hold the funds your 3a provider offers. Use the closest fund on its list for each line, and keep the rest in an ordinary account.", vars: {} });
+  else if (home?.code === "FR") steps.push({ text: "In France, check which funds a PEA can hold: shares funds domiciled in the EU often can, bond and gold funds cannot.", vars: {} });
   if (home?.code === "CH") steps.push({ text: "In Switzerland, check that each fund is listed on SIX and look at the Swiss stamp duty and withholding tax on US funds.", vars: {} });
   steps.push({ text: "Save it as a portfolio here, then use Portfolio review to see what it holds and how it changes over time.", vars: {} });
   return steps;

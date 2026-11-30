@@ -11,6 +11,8 @@ import { useLocal } from "./local-store";
 import { AccountPanel, ImportPanel, JournalPanel, PerformancePanel, RebalancePanel, ShareButton, TaxAdvicePanel, TradesChartPanel, type Portfolio } from "./portfolio-tools";
 import { netPositions } from "@/lib/portfolio/performance";
 import { snapshotOf, type Change, type Snapshot } from "@/lib/portfolio/watch";
+import { DueTopUps, PlanEditor } from "./savings-plan";
+import { lensCountry } from "@/lib/lens";
 
 type Row0 = { etf_key: string; name: string; ticker: string | null; isin: string | null; headline_fee_pct: number | null; fund_aum: number | null; fund_aum_currency: string | null; nav: number | null; nav_currency: string | null; nav_as_of: string | null; return_1y: number | null };
 type Row = Row0 & { size_eur?: number | null; fund_aum_eur?: number | null };
@@ -174,6 +176,7 @@ export function PortfolioTracker({ lens = null }: { lens?: string | null }) {
   return (
     <div className="flex flex-col gap-6">
       <p className="text-muted">{t("These are hypothetical portfolios you enter yourself, and they are not linked to any brokerage account. ")}{t(inAccount ? ACCOUNT_NOTE : DEVICE_NOTE)}</p>
+      <DueTopUps portfolios={portfolios} rows={rows} onChange={(next) => save(portfolios.map((o) => (o.id === next.id ? next : o)))} />
       <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-primary" onClick={() => save([...portfolios, { id: newId(), name: `Portfolio ${portfolios.length + 1}`, positions: [] }])}>{t("Create portfolio")}</button><Link href="/portfolio/build" className="btn btn-quiet no-underline">{t("Build one with AI")}</Link></div>
       {portfolios.length === 0 ? (
         <div className="panel flex flex-col gap-2 p-5">
@@ -226,6 +229,7 @@ export function PortfolioTracker({ lens = null }: { lens?: string | null }) {
               </div>
             ) : null}
             <PortfolioInsight positions={netPositions(p.positions)} />
+            <PlanEditor portfolio={p} rows={rows} currency={lensCountry(lens)?.currency ?? "EUR"} onChange={(next) => save(portfolios.map((o) => (o.id === p.id ? next : o)))} />
             {p.positions.length ? (
               <p className="mt-3 flex flex-wrap gap-2">
                 <Link className="btn btn-quiet" href={`/portfolio/doctor?p=${p.id}`}>{t("Review this portfolio")}</Link>
