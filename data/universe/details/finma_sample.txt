@@ -1,0 +1,18 @@
+DB	db fixed income horizon
+DB	db fixed income horizon
+LA	la francaise financial bonds
+LA	la francaise rendement global
+LA	la francaise rendement global
+US	l g russell
+II	pictet road to megatrends
+HY	r co target
+IG	r co target
+IG	r co target
+HY	r co target
+IG	r co target
+HY	r co target
+IG	r co target
+SG	sg credit millesime
+SG	sg credit millesime
+SG	sg credit millesime
+SG	sg credit millesime
