@@ -2461,4 +2461,13 @@ export const FR: Record<string, string> = {
   "Where do you live, and which account?": "Où résidez-vous, et sur quel compte ?",
   "Which account will hold it?": "Sur quel compte sera-t-il investi ?",
   "So we only suggest funds you can buy. We start from the country you chose for the site.": "Pour ne proposer que des fonds que vous pouvez acheter. Nous partons du pays choisi pour le site.",
+  "In your own words. Anything goes: what you want to achieve, what you want to avoid, constraints from your broker or account.": "Avec vos propres mots. Tout est permis : ce que vous voulez atteindre, ce que vous voulez éviter, les contraintes de votre courtier ou de votre compte.",
+  "Choose all that apply.": "Choisissez tout ce qui s'applique.",
+  "Younger investors usually have more time to recover from falls, so they can often take more risk.": "Les investisseurs plus jeunes ont en général plus de temps pour se remettre des baisses, ils peuvent donc souvent prendre plus de risque.",
+  "If you need money regularly, funds that pay out dividends and a cash buffer can help.": "Si vous avez besoin d'argent régulièrement, des fonds qui versent des dividendes et une réserve de liquidités peuvent aider.",
+  "Set a range for each class, or let the AI decide. Empty fields mean no preference.": "Fixez une fourchette pour chaque classe, ou laissez l'IA décider. Un champ vide signifie pas de préférence.",
+  "Give a weight to the regions you want, or let the AI follow world markets.": "Donnez un poids aux régions que vous voulez, ou laissez l'IA suivre les marchés mondiaux.",
+  "Choose what to emphasise. Broad index funds cannot leave out a sector, so what you avoid is noted for the AI.": "Choisissez ce que vous voulez mettre en avant. Les fonds indiciels larges ne peuvent pas exclure un secteur : ce que vous évitez est transmis à l'IA.",
+  "A single world ETF and the same amount every month is often enough. More funds spread you across providers and styles, at the cost of more orders and follow-up.": "Un seul ETF monde et le même montant chaque mois suffisent souvent. Plus de fonds vous répartissent entre émetteurs et styles, au prix de plus d'ordres et de suivi.",
+  "Optional. Without amounts we show a hypothetical 10,000.": "Facultatif. Sans montant, nous montrons un exemple sur 10 000.",
 };

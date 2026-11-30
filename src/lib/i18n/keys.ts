@@ -30,7 +30,7 @@ export function collectKeys(root: string): string[] {
         }
         // Label tables that are translated where they are rendered.
         if (/components\/(shell|palette|assistant|site-nav|portfolio-builder)\.tsx$|lib\/nav\.ts$|app\/(pricing|compare|data)\/page\.tsx$|etfs\/screener-params\.ts$|lib\/settings\.ts$|lib\/format\.ts$|components\/etf-bits\.tsx$/.test(path)) {
-          for (const m of text.matchAll(/(?:label|title|hint): "((?:[^"\\]|\\.)*)"/g)) add(JSON.parse(`"${m[1]}"`));
+          for (const m of text.matchAll(/(?:label|title|hint|help): "((?:[^"\\]|\\.)*)"/g)) add(JSON.parse(`"${m[1]}"`));
           for (const block of text.matchAll(/const (?:EXAMPLES|FREE|PREMIUM|PAGES|STATE|REPLICATION|DISTRIBUTION|FREQUENCY|ASSET_CLASS|PRODUCT|STYLE|FEE_LABEL|[A-Z_]+_LABELS?)\b[^=]*=\s*([\[{][\s\S]*?[\]}]);/g)) {
             for (const m of block[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)) { const v = JSON.parse(`"${m[1]}"`); if (!v.startsWith("/")) add(v); }
           }

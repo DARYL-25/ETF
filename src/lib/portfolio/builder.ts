@@ -317,6 +317,9 @@ async function pickFund(sleeve: Sleeve, p: Profile, home: LensCountry | null, us
     let rows = found.results.filter((r) => r.row.headline_fee_pct !== null);
     if (!rows.length) rows = found.results;
     if (!rows.length) continue;
+    // A share class that is not listed on any exchange cannot be bought through a broker.
+    const listed = rows.filter((r) => !/\bunlisted\b/i.test(r.row.name));
+    if (listed.length) rows = listed;
     // A sleeve for a whole market must not land on a sector fund that follows a variant of the same index.
     if (!sleeve.id.startsWith("theme:") && sleeve.cls === "equity" && sleeve.id !== "world_esg" && sleeve.id !== "world_shariah") {
       const broad = rows.filter((r) => !SECTOR_WORDS.test(r.row.name));
