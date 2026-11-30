@@ -354,7 +354,7 @@ const PEA_SEARCHES: Record<string, Sleeve["searches"]> = {
   world_all: [{ keywords: ["PEA", "world"] }, { keywords: ["PEA", "monde"] }, { index: "msci-world" }],
   world_dev: [{ keywords: ["PEA", "world"] }, { keywords: ["PEA", "monde"] }],
   world_esg: [{ keywords: ["PEA", "world"] }, { keywords: ["PEA", "monde"] }],
-  emerging: [{ keywords: ["PEA", "emerg"] }],
+  emerging: [{ keywords: ["PEA Emergent", "MSCI Emerging ESG"] }, { keywords: ["PEA Emergent (MSCI Emerging)"] }],
   us: [{ keywords: ["PEA", "S&P 500"] }],
   europe: [{ keywords: ["PEA", "Europe"] }],
   japan: [{ keywords: ["PEA", "Japan"] }, { keywords: ["PEA", "Japon"] }],

@@ -2473,4 +2473,7 @@ export const FR: Record<string, string> = {
   "Asia": "Asie",
   "Asie": "Asie",
   "Japon": "Japon",
+  "MSCI Emerging ESG": "MSCI Emerging ESG",
+  "PEA Emergent": "PEA Emergent",
+  "PEA Emergent (MSCI Emerging)": "PEA Emergent (MSCI Emerging)",
 };
