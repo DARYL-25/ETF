@@ -307,7 +307,12 @@ async function pickFund(sleeve: Sleeve, p: Profile, home: LensCountry | null, us
   const pea = known(p.account) === "pea";
   const income = known(p.withdrawals) === "regular" || (known(p.goals) ?? []).includes("income") || (Array.isArray(p.styles) && p.styles.includes("dividend"));
   const spread = known(p.complexity) === "diversified";
-  for (const search of sleeve.searches) {
+  // In a PEA, the funds built for it ("PEA" in the name) are tried first, and a fund that is not eligible is kept
+  // only as a last resort, marked as belonging in another account.
+  const peaFirst = pea && sleeve.cls === "equity";
+  const searches = peaFirst ? [...(PEA_SEARCHES[sleeve.id] ?? []), ...sleeve.searches] : sleeve.searches;
+  let fallback: { pick: Ranked; outside: boolean } | null = null;
+  for (const search of searches) {
     const intent: Intent = {
       text: sleeve.label, index: search.index ?? null, investorCountry: home?.name ?? null, distribution: income ? "distributing" : null,
       hedged: null, replication: null, assetClass: search.assetClass ?? null, categories: search.categories ?? [], issuer: null, ucitsOnly: home?.code !== "US", keywords: search.keywords ?? [],
@@ -338,10 +343,23 @@ async function pickFund(sleeve: Sleeve, p: Profile, home: LensCountry | null, us
     }
     const pick = (spread ? rows.find((r) => !usedIssuers.has(r.row.issuer_name ?? "")) : null) ?? rows[0];
     // A PEA holds share funds only, and only those Euronext or the issuer lists as eligible.
-    return { pick, outside: pea && (sleeve.cls !== "equity" || found.accountMatched === false) };
+    const outside = pea && (sleeve.cls !== "equity" || found.accountMatched === false);
+    if (!peaFirst || !outside) return { pick, outside };
+    fallback ??= { pick, outside };
   }
-  return null;
+  return fallback;
 }
+
+const PEA_SEARCHES: Record<string, Sleeve["searches"]> = {
+  world_all: [{ keywords: ["PEA", "world"] }, { keywords: ["PEA", "monde"] }, { index: "msci-world" }],
+  world_dev: [{ keywords: ["PEA", "world"] }, { keywords: ["PEA", "monde"] }],
+  world_esg: [{ keywords: ["PEA", "world"] }, { keywords: ["PEA", "monde"] }],
+  emerging: [{ keywords: ["PEA", "emerg"] }],
+  us: [{ keywords: ["PEA", "S&P 500"] }],
+  europe: [{ keywords: ["PEA", "Europe"] }],
+  japan: [{ keywords: ["PEA", "Japan"] }, { keywords: ["PEA", "Japon"] }],
+  asia_pacific: [{ keywords: ["PEA", "Asia"] }, { keywords: ["PEA", "Asie"] }],
+};
 
 export async function buildPortfolio(raw: Profile, home: LensCountry | null, lang: "en" | "fr", config: AiConfig | null): Promise<BuildResult> {
   const p = readStrategy(raw);
