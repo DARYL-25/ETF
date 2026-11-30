@@ -2470,4 +2470,7 @@ export const FR: Record<string, string> = {
   "Choose what to emphasise. Broad index funds cannot leave out a sector, so what you avoid is noted for the AI.": "Choisissez ce que vous voulez mettre en avant. Les fonds indiciels larges ne peuvent pas exclure un secteur : ce que vous évitez est transmis à l'IA.",
   "A single world ETF and the same amount every month is often enough. More funds spread you across providers and styles, at the cost of more orders and follow-up.": "Un seul ETF monde et le même montant chaque mois suffisent souvent. Plus de fonds vous répartissent entre émetteurs et styles, au prix de plus d'ordres et de suivi.",
   "Optional. Without amounts we show a hypothetical 10,000.": "Facultatif. Sans montant, nous montrons un exemple sur 10 000.",
+  "Asia": "Asie",
+  "Asie": "Asie",
+  "Japon": "Japon",
 };
