@@ -8,6 +8,8 @@ import { formatMoney, formatPct } from "@/lib/format";
 import { useLocal } from "./local-store";
 import type { Portfolio } from "./portfolio-tools";
 import type { Profile, BuiltHolding, AssetClass } from "@/lib/portfolio/builder";
+import { LENS_COUNTRIES, lensCountry } from "@/lib/lens";
+import { thisMonth } from "@/lib/portfolio/savings-plan";
 
 type Result = {
   holdings: BuiltHolding[]; classes: Record<AssetClass, number>; blended_fee_pct: number | null; currency: string; summary: string;
@@ -51,11 +53,42 @@ function Choice<V extends string | number>({ options, value, onChange, multi = f
 
 const unknownOpt = (label = "I don't know"): Opt<typeof IDK> => ({ value: IDK, label });
 
+type Account = NonNullable<Profile["account"]>;
+/** Accounts with rules on what they may hold, by country. Everyone has an ordinary account. */
+function accountOpts(country: string | undefined): Opt<Account>[] {
+  const standard: Opt<Account> = { value: "standard", label: "Ordinary brokerage account" };
+  if (country === "FR") return [{ value: "standard", label: "Securities account (CTO)" }, { value: "pea", label: "PEA", hint: "Share funds eligible for the PEA only" }, { value: "assurance_vie", label: "Assurance-vie", hint: "Only the funds your insurer offers" }, unknownOpt()];
+  if (country === "CH") return [standard, { value: "pillar3a", label: "Pillar 3a", hint: "Only the funds your 3a provider offers" }, unknownOpt()];
+  return [standard, unknownOpt()];
+}
+
+/** Where the investor lives and which account the money goes in: funds they cannot buy there are left out. */
+function WhereStep({ p, set }: { p: Partial<Profile>; set: (patch: Partial<Profile>) => void }) {
+  const t = useT();
+  return (
+    <div className="flex flex-col gap-4">
+      <label className="flex flex-col gap-1 text-[0.92rem] font-semibold">{t("Country where you live")}
+        <select className="field max-w-xs font-normal" value={p.country ?? ""} onChange={(e) => set({ country: e.target.value || undefined, account: undefined })}>
+          <option value="">{t("Not listed")}</option>
+          {LENS_COUNTRIES.map((c) => <option key={c.code} value={c.code}>{t(c.name)}</option>)}
+        </select>
+      </label>
+      <div><p className="mb-2 font-semibold">{t("Which account will hold it?")}</p>
+        <Choice options={accountOpts(p.country)} value={p.account} onChange={(v) => set({ account: v as Profile["account"] })} /></div>
+      <p className="text-[0.85rem] text-muted">{t("We leave out funds the ESMA and FINMA registers show are not offered in your country, and for a PEA we keep share funds that Euronext Paris lists as eligible.")}</p>
+    </div>
+  );
+}
+
 /** Three steps or less to a model portfolio: a few words for the quick version, the full questionnaire otherwise. */
-export function PortfolioBuilder({ home, currency }: { home: string | null; currency: string }) {
+export function PortfolioBuilder({ homeCode }: { homeCode: string | null }) {
   const t = useT();
   const [mode, setMode] = useState<"quick" | "full">("quick");
-  const [p, setP] = useState<Partial<Profile>>({});
+  // The country chosen on entering the site is the starting point; the reader can change it here.
+  const [p, setP] = useState<Partial<Profile>>(() => (homeCode ? { country: homeCode } : {}));
+  const [ageText, setAgeText] = useState("");
+  const country = lensCountry(p.country);
+  const currency = country?.currency ?? "EUR";
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -65,7 +98,7 @@ export function PortfolioBuilder({ home, currency }: { home: string | null; curr
   const build = async () => {
     setBusy(true); setError(""); setResult(null);
     try {
-      const r = await fetch("/api/v1/portfolio/build", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...p, mode }) });
+      const r = await fetch("/api/v1/portfolio/build", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...p, country: p.country ?? "", mode }) });
       const body = await r.json();
       if (!r.ok) throw new Error(body.error);
       setResult(body);
@@ -100,12 +133,16 @@ export function PortfolioBuilder({ home, currency }: { home: string | null; curr
         <textarea className="field min-h-28" maxLength={1500} value={p.strategy ?? ""} placeholder={t("For example: long-term growth, no tobacco, I already own Swiss shares through my pension")} onChange={(e) => set({ strategy: e.target.value || undefined })} />
         <button type="button" className="chip self-start" onClick={() => set({ strategy: undefined })}>{t("No preference")}</button>
       </div>) },
+    { title: "Where do you live, and which account?", help: "So we only suggest funds you can buy. We start from the country you chose for the site.", body: <WhereStep p={p} set={set} /> },
     { title: "What is this money for?", help: "Choose all that apply.", body: <Choice multi options={[{ value: "growth", label: "Grow my wealth" }, { value: "retirement", label: "Retirement" }, { value: "income", label: "A regular income" }, { value: "purchase", label: "A big purchase, such as a home" }, { value: "education", label: "Children's education" }, { value: "preserve", label: "Protect what I have" }, { value: "other", label: "Other" }, unknownOpt()]} value={p.goals as never} onChange={(v) => set({ goals: (Array.isArray(v) && v.length ? v : IDK) as Profile["goals"] })} /> },
     { title: "When will you need this money?", body: <Choice options={horizonOpts} value={p.horizon} onChange={(v) => set({ horizon: v as Profile["horizon"] })} /> },
     { title: "How old are you?", help: "Younger investors usually have more time to recover from falls, so they can often take more risk.", body: (
       <div className="flex flex-wrap items-center gap-3">
-        <input type="number" min={14} max={110} className="field w-32" value={typeof p.age === "number" ? p.age : ""} onChange={(e) => set({ age: e.target.value ? Math.min(110, Math.max(14, Math.round(Number(e.target.value)))) : undefined })} />
-        <button type="button" className="chip" aria-pressed={p.age === IDK} onClick={() => set({ age: IDK })}>{t("Prefer not to say")}</button>
+        {/* Typed freely; a value out of range is only corrected when the field is left, so "25" can be typed digit by digit. */}
+        <input type="number" inputMode="numeric" min={14} max={110} className="field w-32" value={ageText}
+          onChange={(e) => { const v = e.target.value; setAgeText(v); const n = Math.round(Number(v)); set({ age: v && n >= 14 && n <= 110 ? n : undefined }); }}
+          onBlur={() => { if (!ageText) return; const n = Math.min(110, Math.max(14, Math.round(Number(ageText)) || 14)); setAgeText(String(n)); set({ age: n }); }} />
+        <button type="button" className="chip" aria-pressed={p.age === IDK} onClick={() => { setAgeText(""); set({ age: IDK }); }}>{t("Prefer not to say")}</button>
       </div>) },
     { title: "How much risk are you willing to take?", body: (
       <div className="flex flex-col gap-4">
@@ -156,11 +193,11 @@ export function PortfolioBuilder({ home, currency }: { home: string | null; curr
       </div>) },
     { title: "Sectors, industries and themes", help: "Choose what to emphasise. Broad index funds cannot leave out a sector, so what you avoid is noted for the AI.", body: (
       <div className="flex flex-col gap-4">
-        <div className="seg self-start" role="radiogroup">
-          <button type="button" role="radio" aria-checked={p.themes === "ai" || p.themes === undefined} onClick={() => set({ themes: "ai" })}>{t("Let the AI decide")}</button>
-          <button type="button" role="radio" aria-checked={Array.isArray(p.themes)} onClick={() => set({ themes: Array.isArray(p.themes) ? p.themes : [] })}>{t("Choose themes")}</button>
-        </div>
-        {Array.isArray(p.themes) ? <div><p className="mb-2 font-semibold">{t("Emphasise")}</p><Choice multi options={THEMES.map(([value, label]) => ({ value, label }))} value={p.themes} onChange={(v) => set({ themes: (Array.isArray(v) ? v : []) as string[] })} /></div> : null}
+        <div><p className="mb-2 font-semibold">{t("Emphasise")}</p><Choice multi options={THEMES.map(([value, label]) => ({ value, label }))} value={Array.isArray(p.themes) ? p.themes : []} onChange={(v) => set({ themes: (Array.isArray(v) ? v : []) as string[] })} /></div>
+        <label className="flex items-start gap-2.5 text-[0.95rem]">
+          <input type="checkbox" className="mt-1 size-4 accent-[var(--color-pine)]" checked={Boolean(p.themesAi)} onChange={(e) => set({ themesAi: e.target.checked })} />
+          <span>{t("Let the AI complete the allocation with other themes that fit my profile")}<span className="block text-[0.8rem] text-muted">{t("Unticked, only the themes you chose are used, each at 10% at most.")}</span></span>
+        </label>
         <div><p className="mb-2 font-semibold">{t("Avoid if possible")}</p><Choice multi options={[...THEMES.map(([value, label]) => ({ value, label })), { value: "tobacco", label: "Tobacco" }, { value: "weapons", label: "Weapons" }, { value: "fossil-fuels", label: "Fossil fuels" }]} value={p.avoid} onChange={(v) => set({ avoid: (Array.isArray(v) ? v : []) as string[] })} /></div>
       </div>) },
     { title: "Investment style", help: "Choose all that apply.", body: <Choice multi options={[{ value: "growth", label: "Growth", hint: "Fast-growing companies, often technology" }, { value: "dividend", label: "Dividend", hint: "Companies that pay out income" }, { value: "value", label: "Value", hint: "Companies priced low against their earnings" }, { value: "quality", label: "Quality", hint: "Profitable companies with little debt" }, { value: "low_volatility", label: "Low volatility", hint: "Steadier shares" }, { value: "small_caps", label: "Small companies" }, { value: "blend", label: "A bit of everything" }, unknownOpt()]} value={p.styles as never} onChange={(v) => set({ styles: (Array.isArray(v) && v.length ? v : IDK) as Profile["styles"] })} /> },
@@ -184,6 +221,7 @@ export function PortfolioBuilder({ home, currency }: { home: string | null; curr
           </div>
           <textarea className="field min-h-28" maxLength={1500} value={p.strategy ?? ""} onChange={(e) => set({ strategy: e.target.value || undefined })} placeholder={t("For example: I'm 30, long-term growth, simple, a bit of healthcare, 500 a month")} />
           <div className="flex flex-wrap gap-2">{QUICK_EXAMPLES.map((ex) => <button key={ex} type="button" className="chip" onClick={() => set({ strategy: t(ex) })}>{t(ex)}</button>)}</div>
+          <WhereStep p={p} set={set} />
           <div><p className="mb-2 font-semibold">{t("Horizon")}</p><Choice options={horizonOpts} value={p.horizon} onChange={(v) => set({ horizon: v as Profile["horizon"] })} /></div>
           <div><p className="mb-2 font-semibold">{t("Risk")}</p><Choice options={riskOpts} value={p.risk} onChange={(v) => set({ risk: v as Profile["risk"] })} /></div>
           <div><p className="mb-2 font-semibold">{t("Simple or diversified?")}</p><Choice options={complexityOpts} value={p.complexity} onChange={(v) => set({ complexity: v as Profile["complexity"] })} /></div>
@@ -215,12 +253,12 @@ export function PortfolioBuilder({ home, currency }: { home: string | null; curr
 
       {error ? <p role="alert" className="max-w-3xl rounded-xl bg-warn-bg px-4 py-3 text-warn-ink">{error}</p> : null}
       {busy ? <p role="status" className="text-muted">{t("Choosing an allocation and real ETFs from our database…")}</p> : null}
-      {result ? <BuiltPortfolio result={result} home={home} /> : null}
+      {result ? <BuiltPortfolio result={result} home={country?.name ?? null} account={p.account} /> : null}
     </div>
   );
 }
 
-function BuiltPortfolio({ result, home }: { result: Result; home: string | null }) {
+function BuiltPortfolio({ result, home, account }: { result: Result; home: string | null; account: Profile["account"] }) {
   const t = useT();
   const [portfolios, save] = useLocal<Portfolio[]>("portfolios", []);
   const [saved, setSaved] = useState<string | null>(null);
@@ -231,7 +269,11 @@ function BuiltPortfolio({ result, home }: { result: Result; home: string | null 
     const positions = result.holdings.filter((h) => h.quantity && h.nav).map((h) => ({ id: Math.random().toString(36).slice(2, 10), key: h.key, quantity: h.quantity!, price: h.nav!, date, side: "buy" as const }));
     const targets = Object.fromEntries(result.holdings.map((h) => [h.key, h.weight]));
     const name = `${t("Suggested portfolio")} ${date}`;
-    save([...portfolios, { id, name, positions, targets, threshold: 5, note: result.hypothetical ? t("Built with the portfolio builder, on a hypothetical 10,000.") : t("Built with the portfolio builder.") }]);
+    // A monthly amount becomes a savings plan, with a reminder each month to record the purchases.
+    const monthly = result.holdings.reduce((sum, h) => sum + (h.monthly ?? 0), 0);
+    const now = new Date();
+    const plan = monthly > 0 ? { amount: monthly, currency: c, day: 5, split: targets, since: thisMonth(now.getDate() <= 5 ? now : new Date(now.getFullYear(), now.getMonth() + 1, 1)), done: [] } : undefined;
+    save([...portfolios, { id, name, positions, targets, threshold: 5, plan, note: result.hypothetical ? t("Built with the portfolio builder, on a hypothetical 10,000.") : t("Built with the portfolio builder.") }]);
     setSaved(id);
   };
   return (
@@ -257,7 +299,8 @@ function BuiltPortfolio({ result, home }: { result: Result; home: string | null 
               <tr key={h.key} className="border-t border-line align-top">
                 <td className="data py-2.5 pr-3 font-semibold">{h.weight}%</td>
                 <td className="pr-3 py-2.5"><span className="font-semibold">{t(h.sleeve_label)}</span>{h.why ? <span className="block text-[0.8rem] text-muted">{t(h.why)}</span> : null}</td>
-                <td className="pr-3 py-2.5"><Link href={`/etfs/${h.key}`} className="font-semibold no-underline hover:text-pine">{h.name}</Link><span className="data block text-[0.8rem] text-muted">{[h.ticker, h.isin, h.issuer, h.income === "distributing" ? t("Distributing") : h.income === "accumulating" ? t("Accumulating") : null].filter(Boolean).join(" · ")}</span></td>
+                <td className="pr-3 py-2.5"><Link href={`/etfs/${h.key}`} className="font-semibold no-underline hover:text-pine">{h.name}</Link><span className="data block text-[0.8rem] text-muted">{[h.ticker, h.isin, h.issuer, h.income === "distributing" ? t("Distributing") : h.income === "accumulating" ? t("Accumulating") : null].filter(Boolean).join(" · ")}</span>
+                  {account === "pea" ? <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[0.75rem] font-semibold ${h.outside_account ? "bg-warn-bg text-warn-ink" : "bg-pine/10 text-pine"}`}>{h.outside_account ? t("Outside the PEA") : t("PEA-eligible")}</span> : null}</td>
                 <td className="data pr-3 py-2.5 text-right">{formatPct(h.fee_pct)}</td>
                 <td className="data pr-3 py-2.5 text-right">{formatMoney(h.amount, c, t.lang)}</td>
                 <td className="data py-2.5 text-right">{h.monthly !== null ? formatMoney(h.monthly, c, t.lang) : "—"}</td>

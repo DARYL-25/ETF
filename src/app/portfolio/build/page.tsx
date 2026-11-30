@@ -19,7 +19,7 @@ export default async function Page() {
   return (
     <div>
       <PageTitle title={t("Build a portfolio")}>{t("No portfolio yet? Describe what you want in a few words, or answer the full questionnaire. You get a suggested mix of real ETFs from our database, the reasons behind it, and a plan to put it in place. Research support, not investment advice.")}</PageTitle>
-      <PortfolioBuilder home={lens?.name ?? null} currency={lens?.currency ?? "EUR"} />
+      <PortfolioBuilder homeCode={lens?.code ?? null} />
     </div>
   );
 }

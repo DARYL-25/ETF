@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { ThemeToggle } from "./theme-toggle";
@@ -11,17 +12,17 @@ import { NAV_GROUPS, type NavGroup as Group, type NavItem as Item } from "@/lib/
 const isActive = (path: string, href: string) => (href === "/portfolio" ? path === "/portfolio" : path === href || path.startsWith(`${href}/`));
 
 /** Closes on a click outside, on Escape, and when the page changes. */
-function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>) {
+function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>, panel?: React.RefObject<HTMLElement | null>) {
   const path = usePathname();
   useEffect(() => { close(); }, [path]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!open) return;
-    const down = (e: PointerEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) close(); };
+    const down = (e: PointerEvent) => { const target = e.target as Node; if (ref.current && !ref.current.contains(target) && !panel?.current?.contains(target)) close(); };
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
     document.addEventListener("pointerdown", down);
     document.addEventListener("keydown", key);
     return () => { document.removeEventListener("pointerdown", down); document.removeEventListener("keydown", key); };
-  }, [open, close, ref]);
+  }, [open, close, ref, panel]);
 }
 
 function ItemLink({ item, path }: { item: Item; path: string }) {
@@ -79,8 +80,9 @@ export function MenuSheet({ variant = "header" }: { variant?: "header" | "tab" }
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const close = () => setOpen(false);
-  useDismiss(open, close, ref);
+  useDismiss(open, close, ref, panel);
   useEffect(() => { document.documentElement.style.overflow = open ? "hidden" : ""; return () => { document.documentElement.style.overflow = ""; }; }, [open]);
   return (
     <div ref={ref} className={variant === "tab" ? "flex flex-1" : ""}>
@@ -88,8 +90,9 @@ export function MenuSheet({ variant = "header" }: { variant?: "header" | "tab" }
         className={variant === "tab" ? "flex flex-1 flex-col items-center gap-0.5 py-2 text-[0.72rem] font-medium text-muted" : "chip"}>
         {open ? <X size={variant === "tab" ? 19 : 15} aria-hidden /> : <Menu size={variant === "tab" ? 19 : 15} aria-hidden />}{variant === "tab" ? <span>{t("Menu")}</span> : null}
       </button>
-      {open ? (
-        <div className={`fixed inset-x-0 z-40 overflow-y-auto border-line bg-surface p-4 shadow-xl ${variant === "tab" ? "bottom-[3.6rem] top-16 border-t" : "bottom-0 top-[4.1rem] border-t"}`}>
+      {/* Rendered in <body>: the phone tab bar has a backdrop blur, which would make "fixed" relative to the bar and squash the sheet to nothing. */}
+      {open ? createPortal(
+        <div ref={panel} className={`fixed inset-x-0 z-40 overflow-y-auto border-line bg-surface p-4 shadow-xl ${variant === "tab" ? "bottom-[3.6rem] top-16 border-t" : "bottom-0 top-[4.1rem] border-t"}`}>
           <div className="mx-auto grid max-w-3xl gap-5 sm:grid-cols-2">
             {NAV_GROUPS.map((g) => (
               <section key={g.id}>
@@ -99,7 +102,8 @@ export function MenuSheet({ variant = "header" }: { variant?: "header" | "tab" }
             ))}
             <div className="px-3 sm:col-span-2"><ThemeToggle /></div>
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   );

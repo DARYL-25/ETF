@@ -1,6 +1,7 @@
 import { query } from "@/lib/db/client";
 import type { EtfRow } from "@/lib/etfs/queries";
 import { EU_EEA, type Intent } from "./intent";
+import { availabilityFor } from "@/lib/etfs/availability";
 
 export type Ranked = { row: EtfRow; score: number; reasons: string[]; cautions: string[]; onSix: boolean };
 export type SearchOutcome = {
@@ -9,6 +10,8 @@ export type SearchOutcome = {
   results: Ranked[];
   applied: string[];
   notChecked: string[];
+  /** False when no fund fits the account asked for, so the results ignore it. */
+  accountMatched?: boolean;
 };
 
 const LEVERED = /\b(2x|3x|ultra|ultrapro|short|inverse|leveraged|bear|bull|daily|covered call|buffer|autocallable)\b/i;
@@ -101,6 +104,25 @@ export async function findBestEtfs(intent: Intent, limit = 10): Promise<SearchOu
     applied.push(intent.replication === "synthetic" ? "Synthetic" : "Not synthetic");
   }
 
+  let accountMatched: boolean | undefined;
+  if (intent.registeredIn || intent.account) {
+    const av = await availabilityFor(rows.map((r) => r.isin ?? ""), intent.registeredIn ?? null);
+    if (intent.registeredIn) {
+      const code = intent.registeredIn;
+      // A fund is left out only when the registers list where it is sold and this country is not among them.
+      const kept = rows.filter((r) => !r.isin || r.domicile === code || av.registered.has(r.isin) || !av.known.has(r.isin));
+      if (kept.length && kept.length < rows.length) { rows = kept; applied.push(`Left out funds not registered for sale in ${code}`); }
+      // Funds confirmed for sale there come first among equals.
+      const confirmed = (r: EtfRow) => (r.isin && (av.registered.has(r.isin) || r.domicile === code) ? 0 : 1);
+      rows = [...rows].sort((a, b) => confirmed(a) - confirmed(b));
+    }
+    if (intent.account === "fr_pea") {
+      const pea = rows.filter((r) => r.isin && av.pea.get(r.isin) === true);
+      accountMatched = pea.length > 0;
+      if (pea.length) { rows = pea; applied.push("Eligible for a French PEA"); }
+    }
+  }
+
   const fees = rows.map((r) => r.headline_fee_pct).filter((f): f is number => f !== null);
   const feeRange = { min: fees.length ? Math.min(...fees) : 0, max: fees.length ? Math.max(...fees) : 1 };
   const results = rows
@@ -116,5 +138,5 @@ export async function findBestEtfs(intent: Intent, limit = 10): Promise<SearchOu
   if (intent.investorCountry) notChecked.unshift(COUNTRY_TAX(intent.investorCountry));
   if (intent.investorCountry === "Switzerland") notChecked.push("SIX listing comes from issuer files we hold, so a fund can be listed there without us showing it. Check SIX directly before ruling a fund out.");
   if (intent.index) notChecked.push("The link to an index is inferred from the name for most funds.");
-  return { intent, total: rows.length, results, applied, notChecked };
+  return { intent, total: rows.length, results, applied, notChecked, accountMatched };
 }

@@ -18,6 +18,7 @@ const EXACT: Record<string, string> = {
   "Follows the index you named": "Suit l'indice que vous avez nommé",
   "Asset class you named": "Classe d'actifs que vous avez nommée",
   "UCITS only": "UCITS uniquement",
+  "Eligible for a French PEA": "Éligible au PEA",
   "Left out leveraged, inverse and option-income funds": "Fonds à effet de levier, inverses et à revenus d'options exclus",
   "UCITS only, because EU retail investors generally need a KID, which many US funds lack": "UCITS uniquement, car les particuliers de l'UE ont en général besoin d'un DIC, que beaucoup de fonds américains n'ont pas",
   "Accumulating, or income treatment unknown": "Capitalisant, ou traitement des revenus inconnu",
@@ -37,6 +38,7 @@ const COUNTRY: Record<string, string> = { Switzerland: "la Suisse", France: "la 
 const PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Fee (\d+\.\d+)%(, lowest in this group)?$/, (m) => `Frais ${m[1].replace(".", ",")} %${m[2] ? ", les plus bas du groupe" : ""}`],
   [/^Labels: (.*)$/, (m) => `Étiquettes : ${m[1]}`],
+  [/^Left out funds not registered for sale in ([A-Z]{2})$/, (m) => `Fonds non enregistrés à la commercialisation dans ce pays (${m[1]}) exclus`],
   [/^Issuer: (.*)$/, (m) => `Émetteur : ${m[1]}`],
   [/^Name contains: (.*)$/, (m) => `Le nom contient : ${m[1]}`],
   [/^Tax is not scored in this ranking\. Our (\w+) notes quote the official rules, and no tax adviser has reviewed them yet\.$/, (m) => `La fiscalité n'entre pas dans ce classement. Nos notes sur ${COUNTRY[m[1]] ?? m[1]} citent les règles officielles ; aucun conseiller fiscal ne les a encore relues.`],

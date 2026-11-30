@@ -7,6 +7,7 @@ import { Check, Copy, FileUp, Share2, Trash2 } from "lucide-react";
 import { drift } from "@/lib/portfolio/rebalance";
 import { encodeShared } from "@/lib/portfolio/share";
 import { netPositions, performance, milestones, netOfSubscriptions, type Subscription } from "@/lib/portfolio/performance";
+import type { SavingsPlan } from "@/lib/portfolio/savings-plan";
 import { taxPoints } from "@/lib/tax/advice";
 import { PriceChart } from "./price-chart";
 import { ACCOUNTS, accountById, holdingFor } from "@/lib/tax/drag";
@@ -14,7 +15,7 @@ import { formatDate } from "@/lib/format";
 
 export type Position = { id: string; key: string; quantity: number; price: number; date: string; side?: "buy" | "sell"; fee?: number };
 export type JournalEntry = { id: string; date: string; key: string; action: "buy" | "sell" | "hold" | "note"; reason: string };
-export type Portfolio = { id: string; name: string; positions: Position[]; targets?: Record<string, number>; threshold?: number; journal?: JournalEntry[]; note?: string; account?: string; opened?: string; subscriptions?: Subscription[] };
+export type Portfolio = { id: string; name: string; positions: Position[]; targets?: Record<string, number>; threshold?: number; journal?: JournalEntry[]; note?: string; account?: string; opened?: string; subscriptions?: Subscription[]; plan?: SavingsPlan };
 type Row = { name: string; nav: number | null; nav_currency: string | null; distribution_policy?: string | null; asset_class?: string | null; pea_eligible?: boolean | null; headline_fee_pct?: number | null };
 
 const newId = () => Math.random().toString(36).slice(2, 10);

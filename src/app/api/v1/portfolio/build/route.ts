@@ -3,6 +3,7 @@ import { buildPortfolio, profileSchema } from "@/lib/portfolio/builder";
 import { DISCLAIMER } from "@/lib/assistant/advisor";
 import { aiConfig } from "@/lib/ai/provider";
 import { getLens } from "@/lib/lens-server";
+import { lensCountry } from "@/lib/lens";
 import { makeT, pickLang } from "@/lib/i18n";
 
 // Each build can call the AI once, so a visitor gets a reasonable number per hour.
@@ -21,7 +22,8 @@ export async function POST(request: NextRequest) {
 
   const parsed = profileSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: t("Some answers could not be read. Check them and try again.") }, { status: 400 });
-  const lens = await getLens();
+  // The country the reader chose in the builder wins over the one they picked when entering the site.
+  const lens = parsed.data.country !== undefined ? lensCountry(parsed.data.country) : await getLens();
   const result = await buildPortfolio(parsed.data, lens, lang, aiConfig());
   return NextResponse.json({
     ...result,

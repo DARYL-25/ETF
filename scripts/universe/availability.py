@@ -117,8 +117,33 @@ def finma():
                     if len(cells) < 4 or not re.fullmatch(r"[A-Z]{2}", cells[3] or ""): continue
                     for n in (cells[0], f"{cells[1]} {cells[0]}"):
                         if norm(n): funds.append((norm(n), cells[3], {"CH"}))
+        if not funds:
+            # No table structure: read the text lines instead, "<fund> <umbrella> <FINMA-ID> <country> <representative>".
+            for page in pdf.pages:
+                for line in (page.extract_text() or "").splitlines():
+                    m = re.match(r"^(.+?)\s+(\d{4,8})\s+([A-Z]{2})\s", line)
+                    if m and norm(m.group(1)): funds.append((norm(m.group(1)), m.group(3), {"CH"}))
+            report["finma_text_rows"] = len(funds)
     report["finma_rows"] = len(funds)
-    for isin in match_names(funds, "finma"):
+    if funds:
+        (OUT / "details").mkdir(parents=True, exist_ok=True)
+        (OUT / "details" / "finma_sample.txt").write_text("\n".join(f"{d}\t{n}" for n, d, _ in funds[:200]))
+    matched = match_names(funds, "finma")
+    # The register line may carry the umbrella after the fund's name, so also take the longest of our names it starts with.
+    by_dom = {}
+    for isin, ns in names.items():
+        for n in ns:
+            if len(n) >= 10 and len(n.split()) >= 2: by_dom.setdefault(isin[:2], {}).setdefault(n, set()).add(isin)
+    ordered = {d: sorted(v.items(), key=lambda x: -len(x[0])) for d, v in by_dom.items()}
+    extra = 0
+    for reg, dom, _ in funds:
+        for n, isins in ordered.get(dom, []):
+            if reg == n or reg.startswith(n + " "):
+                for isin in isins:
+                    if isin not in matched: matched[isin] = {"CH"}; extra += 1
+                break
+    report["finma_prefix_matches"] = extra
+    for isin in matched:
         registrations[(isin, "CH")] = "FINMA list of approved foreign funds"
 
 

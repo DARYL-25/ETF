@@ -13,6 +13,10 @@ export type Intent = {
   issuer: string | null;
   ucitsOnly: boolean;
   keywords: string[];
+  /** ISO code of the investor's country: funds known not to be registered for sale there are left out. */
+  registeredIn?: string | null;
+  /** A tax-advantaged account the funds must fit, such as a French PEA. */
+  account?: "fr_pea" | null;
 };
 
 const INDEX: [RegExp, string][] = [
