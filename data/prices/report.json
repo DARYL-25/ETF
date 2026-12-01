@@ -1,8 +1,8 @@
 {
- "on": "2026-11-28",
+ "on": "2026-12-01",
  "fx": {
   "ok": true,
-  "rate_date": "2026-11-27",
+  "rate_date": "2026-12-01",
   "currencies": 29
  },
  "nav_points": 2280,
@@ -10,7 +10,7 @@
   "ok": true,
   "points": 238
  },
- "new_points": 1160,
+ "new_points": 1527,
  "etfs_priced": 2518,
- "latest_date": "2026-11-27"
+ "latest_date": "2026-12-01"
 }
