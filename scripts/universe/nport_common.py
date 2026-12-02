@@ -5,7 +5,7 @@ from pathlib import Path
 H = Path("data/holdings")
 KEEP, MIN_WEIGHT = 150, 0.05  # holdings kept per fund, largest first, and the smallest weight kept
 HOLD_HEADER = ["etf_key", "holding_key", "name", "ticker", "weight", "sector", "country", "asset_class"]
-SUM_HEADER = ["etf_key", "as_of", "n_holdings", "kept", "covered_pct", "source", "source_url"]
+SUM_HEADER = ["etf_key", "as_of", "n_holdings", "kept", "covered_pct", "source", "source_url", "published_at", "retrieved_at", "frequency", "data_status", "raw_sha256"]
 SOURCE = "SEC N-PORT"
 
 try:
@@ -72,4 +72,4 @@ def write_gz(path, header, rows):
 
 def write_sec_files(summary, holdings):
     write_gz(H / "sec_holdings.csv.gz", HOLD_HEADER, (r for key in sorted(holdings) if key in summary for r in sorted(holdings[key])))
-    write_gz(H / "sec_summary.csv.gz", SUM_HEADER, ([summary[key][c] for c in SUM_HEADER] for key in sorted(summary) if holdings.get(key)))
+    write_gz(H / "sec_summary.csv.gz", SUM_HEADER, ([summary[key].get(c, "") for c in SUM_HEADER] for key in sorted(summary) if holdings.get(key)))

@@ -1,11 +1,16 @@
 import { query } from "@/lib/db/client";
 
 export type Holding = { holding_key: string; name: string; ticker: string | null; weight_pct: number; sector: string | null; country: string | null };
-export type HoldingsSummary = { etf_key: string; as_of: string | null; n_holdings: number; kept: number; covered_pct: number; source: string; source_url: string | null };
+export type HoldingsSummary = {
+  etf_key: string; as_of: string | null; n_holdings: number; kept: number; covered_pct: number; source: string; source_url: string | null;
+  /** Provenance (migration 0017). Absent until that migration has run, so read loosely. */
+  published_at?: string | null; retrieved_at?: string | null; frequency?: string | null; data_status?: "official_daily" | "official_delayed" | null; raw_sha256?: string | null;
+};
 export type Slice = { label: string; weight_pct: number };
 
 export const getHoldingsSummary = async (etfKey: string) =>
-  (await query<HoldingsSummary>("select etf_key, as_of::text, n_holdings, kept, covered_pct, source, source_url from public.holdings_summary where etf_key = $1", [etfKey]))[0] ?? null;
+  // The whole row as JSON: works before and after the provenance columns exist. Dates come back as ISO text.
+  (await query<{ j: HoldingsSummary }>("select to_jsonb(s) as j from public.holdings_summary s where s.etf_key = $1", [etfKey]))[0]?.j ?? null;
 
 export const getTopHoldingsFull = (etfKey: string, limit = 10) =>
   query<Holding>("select holding_key, name, ticker, weight_pct, sector, country from public.holdings where etf_key = $1 order by weight_pct desc limit $2", [etfKey, limit]);

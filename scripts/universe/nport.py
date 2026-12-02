@@ -17,6 +17,7 @@ import csv, datetime as dt, gzip, io, json, os, re, shutil, sys, tempfile, time,
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nport_common import ASSET, COUNTRY, SOURCE, fund_rows, read_sec_files, write_sec_files
+from provenance import RETRIEVED_AT, append_snapshots
 
 contact = os.environ.get("SEC_CONTACT_EMAIL")
 if not contact:
@@ -150,7 +151,8 @@ for acc, (keys, date, quarter) in wanted.items():
         rows, n, covered = fund_rows(key, by_acc.get(acc, []))
         if not rows: continue
         holdings[key] = rows
-        summary[key] = {"etf_key": key, "as_of": date, "n_holdings": n, "kept": len(rows), "covered_pct": covered, "source": SOURCE, "source_url": PAGE}
+        summary[key] = {"etf_key": key, "as_of": date, "n_holdings": n, "kept": len(rows), "covered_pct": covered, "source": SOURCE, "source_url": PAGE,
+                        "published_at": "", "retrieved_at": RETRIEVED_AT, "frequency": "quarterly", "data_status": "official_delayed", "raw_sha256": ""}
         replaced += 1
 for key in [k for k in summary if k in with_issuer]: summary.pop(key)  # issuer files win for these
 report.update({"bulk_replaced": replaced, "kept_newer_filings": kept_newer})
@@ -170,6 +172,7 @@ with gzip.open(U / "sec_returns.csv.gz", "wt", newline="") as fh:
     for (key, month), v in sorted(returns.items()): w.writerow([key, month, round(v, 4)])
 report["monthly_returns"] = len(returns)
 write_sec_files(summary, holdings)
+report["new_snapshots"] = len(append_snapshots(summary, holdings))
 report.update({"etfs_with_size": sum(len(series_etfs[s]) for s in best), "us_etfs_total": len(universe),
                "etfs_with_sec_holdings": len(summary), "holding_rows": len(hold_rows)})
 (R / "nport_report.json").write_text(json.dumps(report, indent=1))

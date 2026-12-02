@@ -1,0 +1,416 @@
+{
+ "_about": "Every data source the platform uses: what it gives, how often it publishes, which job refreshes it, the reuse position, and when its data counts as stale. Read by scripts/ops/refresh_report.py. Reuse notes are our reading, not legal advice: confirm with a lawyer before charging for the product (Data Acquisition Blueprint, section 13).",
+ "verified_on": "2026-12-02",
+ "sources": [
+  {
+   "id": "esma-firds",
+   "name": "ESMA FIRDS register",
+   "gives": "European ETF list (ISIN, venues)",
+   "url": "https://registers.esma.europa.eu/publication/",
+   "workflow": "universe.yml",
+   "report": "data/universe/report.json",
+   "report_key": "esma",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "rights": "Public register; reuse with attribution",
+   "status": "active"
+  },
+  {
+   "id": "fca-firds",
+   "name": "FCA FIRDS register",
+   "gives": "UK ETF list",
+   "url": "https://data.fca.org.uk/",
+   "workflow": "universe.yml",
+   "report": "data/universe/report.json",
+   "report_key": "fca",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "rights": "Public register; reuse with attribution",
+   "status": "active"
+  },
+  {
+   "id": "nasdaq-trader",
+   "name": "Nasdaq Trader symbol directory",
+   "gives": "US ETF list (tickers)",
+   "url": "https://www.nasdaqtrader.com/Trader.aspx?id=symboldirdefs",
+   "workflow": "universe.yml",
+   "report": "data/universe/report.json",
+   "report_key": "us",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "rights": "Public file; check terms before commercial display",
+   "status": "active"
+  },
+  {
+   "id": "gleif",
+   "name": "GLEIF LEI records",
+   "gives": "Issuer legal names and countries",
+   "url": "https://www.gleif.org/en/lei-data/gleif-api",
+   "workflow": "universe.yml",
+   "report": "data/universe/report.json",
+   "report_key": "gleif",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "rights": "CC0, free reuse",
+   "status": "active"
+  },
+  {
+   "id": "openfigi",
+   "name": "OpenFIGI mapping",
+   "gives": "Tickers and venues by ISIN",
+   "url": "https://www.openfigi.com/api",
+   "workflow": "universe.yml",
+   "report": "data/universe/details/figi_report.json",
+   "publishes": "on request",
+   "max_age_days": 9,
+   "rights": "Free API within rate limits; FIGI is an open standard",
+   "status": "active"
+  },
+  {
+   "id": "sec-nport-filings",
+   "name": "SEC Form N-PORT filings (EDGAR)",
+   "gives": "US ETF holdings, fund size, monthly returns",
+   "url": "https://www.sec.gov/edgar/sec-api-documentation",
+   "workflow": "nport-live.yml",
+   "report": "data/universe/details/nport_live_report.json",
+   "publishes": "quarterly, about 60 days after quarter end",
+   "max_age_days": 3,
+   "data_max_age_days": 160,
+   "data_file": "data/holdings/sec_summary.csv.gz",
+   "rights": "US government data, public domain",
+   "status": "active"
+  },
+  {
+   "id": "sec-nport-datasets",
+   "name": "SEC Form N-PORT data sets",
+   "gives": "Backstop for US holdings",
+   "url": "https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets",
+   "workflow": "nport.yml",
+   "report": "data/universe/details/nport_report.json",
+   "publishes": "quarterly",
+   "max_age_days": 40,
+   "rights": "US government data, public domain",
+   "status": "active"
+  },
+  {
+   "id": "sec-rr",
+   "name": "SEC prospectus risk/return data sets",
+   "gives": "US fees",
+   "url": "https://www.sec.gov/data-research/sec-markets-data",
+   "workflow": "sec.yml",
+   "data_file": "data/universe/sec_fees.csv.gz",
+   "publishes": "quarterly",
+   "max_age_days": 100,
+   "rights": "US government data, public domain",
+   "status": "active"
+  },
+  {
+   "id": "sec-fsds",
+   "name": "SEC financial statement data sets",
+   "gives": "Industry (SIC) of listed companies, for sectors",
+   "url": "https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets",
+   "workflow": "holdings.yml, nport-live.yml",
+   "report": "data/holdings/classify_report.json",
+   "publishes": "quarterly",
+   "max_age_days": 9,
+   "rights": "US government data, public domain",
+   "status": "active"
+  },
+  {
+   "id": "ssga",
+   "name": "State Street holdings files",
+   "gives": "Holdings, NAV, fees (US and Europe)",
+   "url": "https://www.ssga.com/",
+   "workflow": "holdings.yml, daily.yml",
+   "report": "data/holdings/report.json",
+   "report_key": "ssga_us",
+   "holdings_source": "State Street",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "data_max_age_days": 10,
+   "rights": "Public files answering a plain request; terms not reviewed for commercial reuse",
+   "status": "active"
+  },
+  {
+   "id": "ark",
+   "name": "ARK Invest holdings files",
+   "gives": "Holdings",
+   "url": "https://www.ark-funds.com/",
+   "workflow": "holdings.yml",
+   "report": "data/holdings/report.json",
+   "report_key": "ark",
+   "holdings_source": "ARK Invest",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "data_max_age_days": 10,
+   "rights": "Public files; terms not reviewed",
+   "status": "active"
+  },
+  {
+   "id": "globalx",
+   "name": "Global X holdings files",
+   "gives": "Holdings",
+   "url": "https://www.globalxetfs.com/",
+   "workflow": "holdings.yml",
+   "report": "data/holdings/report.json",
+   "report_key": "global_x",
+   "holdings_source": "Global X",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "data_max_age_days": 10,
+   "rights": "Public files; terms not reviewed",
+   "status": "active"
+  },
+  {
+   "id": "kraneshares",
+   "name": "KraneShares holdings files",
+   "gives": "Holdings",
+   "url": "https://kraneshares.com/",
+   "workflow": "holdings.yml",
+   "report": "data/holdings/report.json",
+   "report_key": "kraneshares",
+   "holdings_source": "KraneShares",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "data_max_age_days": 10,
+   "rights": "Public files; terms not reviewed",
+   "status": "active"
+  },
+  {
+   "id": "direxion",
+   "name": "Direxion holdings files",
+   "gives": "Holdings (funds holding securities directly)",
+   "url": "https://www.direxion.com/",
+   "workflow": "holdings.yml",
+   "report": "data/holdings/report.json",
+   "report_key": "direxion",
+   "holdings_source": "Direxion",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "data_max_age_days": 10,
+   "rights": "Public files; terms not reviewed",
+   "status": "active",
+   "expected_failures": "Leveraged funds built on swaps publish no holdings file; they are left out on purpose."
+  },
+  {
+   "id": "betashares",
+   "name": "Betashares holdings files",
+   "gives": "Holdings (Australia)",
+   "url": "https://www.betashares.com.au/",
+   "workflow": "holdings.yml",
+   "report": "data/holdings/report.json",
+   "report_key": "betashares",
+   "holdings_source": "Betashares",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "data_max_age_days": 10,
+   "rights": "Public files; terms not reviewed",
+   "status": "active"
+  },
+  {
+   "id": "sse",
+   "name": "Shanghai Stock Exchange composition files",
+   "gives": "Holdings of Shanghai ETFs",
+   "url": "https://www.sse.com.cn/",
+   "workflow": "holdings.yml",
+   "report": "data/holdings/report.json",
+   "report_key": "shanghai",
+   "holdings_source": "Shanghai Stock Exchange",
+   "publishes": "daily (trading days)",
+   "max_age_days": 9,
+   "data_max_age_days": 10,
+   "rights": "Exchange publication; terms not reviewed",
+   "status": "active"
+  },
+  {
+   "id": "issuer-feeds",
+   "name": "Issuer fund lists (iShares, State Street, Amundi, SPDR Europe)",
+   "gives": "Fees, fund size, NAV",
+   "url": "https://www.ishares.com/",
+   "workflow": "daily.yml",
+   "report": "data/universe/details/report.json",
+   "publishes": "daily",
+   "max_age_days": 4,
+   "rights": "Public product data; terms not reviewed for commercial reuse",
+   "status": "active"
+  },
+  {
+   "id": "issuer-nav",
+   "name": "Issuer NAVs and exchange closes",
+   "gives": "Daily NAV history",
+   "url": "https://www.ishares.com/",
+   "workflow": "daily.yml",
+   "report": "data/prices/report.json",
+   "publishes": "daily",
+   "max_age_days": 4,
+   "rights": "NAV published by issuers; exchange closes as open data",
+   "status": "active"
+  },
+  {
+   "id": "ecb-fx",
+   "name": "ECB reference rates",
+   "gives": "Exchange rates",
+   "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+   "workflow": "daily.yml",
+   "report": "data/prices/report.json",
+   "report_key": "fx",
+   "publishes": "daily (TARGET days)",
+   "max_age_days": 4,
+   "rights": "Free reuse including commercial, quoting the source",
+   "status": "active"
+  },
+  {
+   "id": "factsheets",
+   "name": "Issuer factsheets (iShares, HSBC, Amundi and others)",
+   "gives": "Fees, size, top-10 holdings, exposures",
+   "url": "https://www.ishares.com/",
+   "workflow": "documents.yml",
+   "report": "data/universe/details/documents_report.json",
+   "publishes": "monthly",
+   "max_age_days": 40,
+   "rights": "Individual facts with attribution; terms not reviewed",
+   "status": "active"
+  },
+  {
+   "id": "registrations",
+   "name": "ESMA and FINMA registers, Euronext PEA lists",
+   "gives": "Where each fund may be sold, PEA eligibility",
+   "url": "https://registers.esma.europa.eu/publication/",
+   "workflow": "availability.yml",
+   "data_file": "data/universe/registrations.csv.gz",
+   "publishes": "monthly",
+   "max_age_days": 40,
+   "rights": "Public registers",
+   "status": "active"
+  },
+  {
+   "id": "ishares-holdings",
+   "name": "iShares holdings files (Europe)",
+   "gives": "Holdings",
+   "url": "https://www.ishares.com/",
+   "publishes": "daily",
+   "rights": "Served only after a visitor chooses an investor type and accepts terms",
+   "status": "blocked",
+   "blocked_reason": "Needs accepting the site's terms; not automated. Route: data agreement with BlackRock or a licensed feed."
+  },
+  {
+   "id": "vanguard-holdings",
+   "name": "Vanguard holdings (Europe)",
+   "gives": "Holdings, fees",
+   "url": "https://www.vanguard.co.uk/",
+   "publishes": "monthly",
+   "rights": "Served after accepting terms",
+   "status": "blocked",
+   "blocked_reason": "Terms gate. Owner-downloaded files can be imported (scripts/universe/import_issuer_files.py)."
+  },
+  {
+   "id": "xtrackers-holdings",
+   "name": "Xtrackers holdings",
+   "gives": "Holdings, fees",
+   "url": "https://etf.dws.com/",
+   "publishes": "daily",
+   "rights": "Served after accepting terms",
+   "status": "blocked",
+   "blocked_reason": "Terms gate. Route: DWS data agreement."
+  },
+  {
+   "id": "amundi-holdings",
+   "name": "Amundi holdings",
+   "gives": "Holdings",
+   "url": "https://www.amundietf.com/",
+   "publishes": "daily",
+   "rights": "Served after accepting terms",
+   "status": "blocked",
+   "blocked_reason": "Terms gate; factsheet top-10 holdings are collected instead."
+  },
+  {
+   "id": "invesco-holdings",
+   "name": "Invesco holdings (Europe)",
+   "gives": "Holdings",
+   "url": "https://www.invesco.com/",
+   "publishes": "daily",
+   "rights": "Not verified",
+   "status": "blocked",
+   "blocked_reason": "Documented download addresses redirect; access not verified."
+  },
+  {
+   "id": "india-nse",
+   "name": "NSE India ETF list",
+   "gives": "Indian ETF list",
+   "url": "https://www.nseindia.com/",
+   "workflow": "universe.yml",
+   "report": "data/universe/report.json",
+   "report_key": "india",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "rights": "Exchange list",
+   "status": "active"
+  },
+  {
+   "id": "shenzhen",
+   "name": "Shenzhen Stock Exchange ETF list",
+   "gives": "Shenzhen ETF list",
+   "url": "https://fund.szse.cn/",
+   "workflow": "universe.yml",
+   "report": "data/universe/report.json",
+   "report_key": "china_sz",
+   "publishes": "daily",
+   "max_age_days": 9,
+   "rights": "Exchange list",
+   "status": "active"
+  }
+ ],
+ "workflows": [
+  {
+   "file": "daily.yml",
+   "name": "Daily prices",
+   "every_days": 1,
+   "weekdays_only": true
+  },
+  {
+   "file": "nport-live.yml",
+   "name": "SEC holdings filings (daily)",
+   "every_days": 1
+  },
+  {
+   "file": "holdings.yml",
+   "name": "Weekly holdings",
+   "every_days": 7
+  },
+  {
+   "file": "universe.yml",
+   "name": "Weekly ETF list",
+   "every_days": 7
+  },
+  {
+   "file": "documents.yml",
+   "name": "Monthly issuer factsheets",
+   "every_days": 31
+  },
+  {
+   "file": "details.yml",
+   "name": "Monthly ETF details",
+   "every_days": 31
+  },
+  {
+   "file": "nport.yml",
+   "name": "SEC fund filings (N-PORT)",
+   "every_days": 31
+  },
+  {
+   "file": "availability.yml",
+   "name": "Fund availability",
+   "every_days": 31
+  },
+  {
+   "file": "sec.yml",
+   "name": "Quarterly SEC fees",
+   "every_days": 92
+  },
+  {
+   "file": "sync-db.yml",
+   "name": "Sync live database",
+   "every_days": null
+  }
+ ]
+}

@@ -10,8 +10,21 @@ import { PUBLIC_DATA_TABLES, buildSeedStatements } from "../src/lib/db/seed-sql"
 const url = process.env.SYNC_DATABASE_URL;
 if (!url) throw new Error("Set SYNC_DATABASE_URL to the database connection string.");
 const root = process.cwd();
-const db = new Client({ connectionString: url });
-await db.connect();
+// The pooler sometimes refuses a connection for a moment ("connection to database not available"):
+// try five times, waiting 15 s, 30 s, 60 s and 120 s, before failing the job.
+async function connect(): Promise<Client> {
+  for (let attempt = 1; ; attempt++) {
+    const client = new Client({ connectionString: url });
+    try { await client.connect(); return client; } catch (e) {
+      await client.end().catch(() => {});
+      if (attempt >= 5) throw e;
+      const wait = 15_000 * 2 ** (attempt - 1);
+      console.warn(`Database connection failed (${(e as Error).message}); retrying in ${wait / 1000} s`);
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+}
+const db = await connect();
 
 // Created once by the owner. A loader role without schema rights can run this script after that.
 const { rows: [tracking] } = await db.query<{ t: string | null }>("select to_regclass('public.applied_migrations')::text as t");

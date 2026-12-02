@@ -1,8 +1,10 @@
-# Weekly: full holdings from issuers that publish them as files.
+# Weekly: full holdings from issuers that publish them as files. Wednesday: Shanghai alone again, on a
+# trading day, since the exchange refused requests on a Sunday (29 Nov 2026).
 name: Weekly holdings
 on:
   schedule:
     - cron: "37 6 * * 0"
+    - cron: "17 2 * * 3"
   workflow_dispatch:
 concurrency:
   group: data
@@ -13,9 +15,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - name: Prepare the snapshot archive
+        run: |
+          name="holdings-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          echo "ARCHIVE_NAME=$name" >> "$GITHUB_ENV"
+          echo "ARCHIVE_TAG=holdings-archive-$(date -u +%Y)/$name.tar.gz" >> "$GITHUB_ENV"
+          echo "SNAPSHOT_DIR=$RUNNER_TEMP/snapshots" >> "$GITHUB_ENV"
+          echo "RAW_DIR=$RUNNER_TEMP/raw" >> "$GITHUB_ENV"
       - run: pip install openpyxl
       - run: python3 scripts/universe/holdings.py
+        env:
+          HOLDINGS_ONLY: ${{ github.event.schedule == '17 2 * * 3' && 'shanghai' || '' }}
       - name: Give every holding a sector
         run: python3 scripts/universe/classify.py
         env:
@@ -30,3 +41,8 @@ jobs:
           git push
         env:
           MESSAGE: Update holdings
+      - name: Archive new snapshots to the year's release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ops/archive.sh "$ARCHIVE_NAME"

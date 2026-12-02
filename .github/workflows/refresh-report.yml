@@ -1,0 +1,53 @@
+# The data refresh report: what refreshed, what failed and why, what is stale. Posted as a comment on the
+# "Data refresh reports" issue (GitHub notifies by email and in the GitHub app), added to this run's summary,
+# kept in data/runs/, and written to the data_update_logs table. No AI model is involved.
+#   - every morning, after the night's jobs: the full report;
+#   - right after any data job fails: a short alert for that job.
+name: Data refresh report
+on:
+  schedule:
+    - cron: "31 8 * * *"
+  workflow_run:
+    workflows: ["Daily prices", "SEC holdings filings (daily)", "Weekly holdings", "Weekly ETF list", "Monthly issuer factsheets", "Monthly ETF details", "SEC fund filings (N-PORT)", "Fund availability", "Quarterly SEC fees", "Sync live database"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  actions: read
+concurrency:
+  group: refresh-report
+jobs:
+  report:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 300  # dates of the data files come from their last commit
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Write and post the report
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FAILED_WORKFLOW: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name || '' }}
+        run: python3 scripts/ops/refresh_report.py
+      - name: Keep the report and the run log
+        if: github.event_name != 'workflow_run'
+        run: |
+          git config user.name "etf-data-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/runs
+          git diff --cached --quiet || git commit -m "Data refresh report"
+          git pull --rebase -X theirs origin "$GITHUB_REF_NAME"
+          git push
+      - name: Write the results to the ingestion log table
+        if: github.event_name != 'workflow_run'
+        continue-on-error: true
+        env:
+          SYNC_DATABASE_URL: ${{ secrets.SYNC_DATABASE_URL }}
+        run: |
+          if [ -n "$SYNC_DATABASE_URL" ]; then npm ci --no-audit --no-fund && npx tsx scripts/ops/log-runs.ts; else echo "No SYNC_DATABASE_URL secret, skipped."; fi

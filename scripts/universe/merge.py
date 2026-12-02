@@ -21,13 +21,16 @@ def clean(name):
 def norm(name):
     return re.sub(r"[^A-Z0-9]", "", clean(name).upper())
 
-BOND = re.compile(r"\b(bond|bonds|treasur|govt|government|corporate|corp bond|aggregate|fixed income|muni|high yield|sovereign|gilt)", re.I)
+BOND = re.compile(r"\b(bonds?\b|bondbloxx|bd\b|treasur|t-?bills?\b|govt|government|corporat|corp bond|aggregate|fixed income|muni\b|municipal|high yield|sovereign|gilt|tips\b|inflation[- ]linked|"
+                  r"linkers?\b|mortgage|mbs\b|securiti[sz]ed|abs\b|clo\b|credit\b|duration\b|floating rate|floaters?\b|senior loans?\b|bank loans?\b|investment grade|"
+                  r"obligation|oblig\b|emprunt|anleihe|renten|staatsanleihe|pfandbrief|covered bond|bund\b|btp\b|oat\b|bonos?\b|deuda)", re.I)
+NOT_BOND = re.compile(r"\b(carbon credit|credit suisse|equity|stocks|(australian|international|global) shares|dividend|preferred|covered call|bitcoin)\b", re.I)
 COMMODITY = re.compile(r"\b(gold|silver|platinum|palladium|commodit|crude|oil fund)", re.I)
 MONEY = re.compile(r"\b(money market|overnight|ultrashort|ultra short)", re.I)
 
 def asset_class(name):
     if MONEY.search(name): return "money_market"
-    if BOND.search(name): return "fixed_income"
+    if BOND.search(name) and not NOT_BOND.search(name): return "fixed_income"
     if COMMODITY.search(name): return "commodities"
     return ""
 
@@ -37,7 +40,7 @@ for path in sorted(glob.glob(f"{OUT}/*.csv.gz")):
     source = os.path.basename(path).replace(".csv.gz", "")
     if source in ("issuers", "universe", "us", "details", "issuer_files", "sec_fees", "sec_series", "sec_tickers", "figi", "exchange_facts"): continue
     for r in read(path):
-        if "isin" not in r: break  # A file of figures, not a list of ETFs.
+        if not {"isin", "ticker", "mic", "name"} <= r.keys(): break  # A file of figures or facts (fees, accounts, registrations), not a list of ETFs.
         key = r["isin"] or f'{r["mic"]}-{r["ticker"]}'
         m = merged.setdefault(key, {"etf_key": key, "isin": r["isin"], "ticker": r["ticker"], "mic": r["mic"] if r["ticker"] else "", "name": "", "currency": "", "issuer_lei": "", "source": source, "venues": set()})
         name = clean(r["name"])
