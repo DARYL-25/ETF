@@ -19,8 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - name: Prepare the snapshot archive
+        run: |
+          name="sec-filings-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          echo "ARCHIVE_NAME=$name" >> "$GITHUB_ENV"
+          echo "ARCHIVE_TAG=holdings-archive-$(date -u +%Y)/$name.tar.gz" >> "$GITHUB_ENV"
+          echo "SNAPSHOT_DIR=$RUNNER_TEMP/snapshots" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -44,6 +50,11 @@ jobs:
           git push
         env:
           MESSAGE: Update US holdings from new SEC N-PORT filings
+      - name: Archive new snapshots to the year's release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ops/archive.sh "$ARCHIVE_NAME"
       - name: Load into the live database, when holdings changed
         if: steps.commit.outputs.changed == 'true'
         env:

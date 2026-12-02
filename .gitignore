@@ -10,3 +10,4 @@ data/seed/prices/
 supabase/seed.sql
 playwright-report
 AGENTS.md
+__pycache__/

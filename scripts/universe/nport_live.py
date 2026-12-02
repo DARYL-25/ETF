@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nport_common import H, SOURCE, fund_rows, read_sec_files, write_sec_files
+from provenance import RETRIEVED_AT, append_snapshots, sha256
 
 contact = os.environ.get("SEC_CONTACT_EMAIL")
 if not contact:
@@ -135,7 +136,8 @@ for filed, cik, acc, primary in filings[:MAX_FILINGS]:
         doc = get(url)
         if not doc: errors.append(f"{acc}: no primary_doc.xml"); continue
         try: rep = parse(doc)
-        except ET.ParseError: rep = parse(get(url, tries=4))  # a download cut short; read it again
+        except ET.ParseError: doc = get(url, tries=4); rep = parse(doc)  # a download cut short; read it again
+        doc_sha = sha256(doc)
     except Exception as e:
         if len(errors) < 20: errors.append(f"{acc}: {type(e).__name__}: {e}"[:160])
         continue
@@ -153,10 +155,13 @@ for filed, cik, acc, primary in filings[:MAX_FILINGS]:
         rows, n, covered = fund_rows(key, rep["positions"])
         if not rows: continue
         holdings[key] = rows
-        summary[key] = {"etf_key": key, "as_of": date, "n_holdings": n, "kept": len(rows), "covered_pct": covered, "source": SOURCE, "source_url": page}
+        # N-PORT: the report date is the effective date, the filing date is when the SEC published it.
+        summary[key] = {"etf_key": key, "as_of": date, "n_holdings": n, "kept": len(rows), "covered_pct": covered, "source": SOURCE, "source_url": page,
+                        "published_at": filed, "retrieved_at": RETRIEVED_AT, "frequency": "quarterly", "data_status": "official_delayed", "raw_sha256": doc_sha}
         updated += 1
 
 write_sec_files(summary, holdings)
+report["new_snapshots"] = len(append_snapshots(summary, holdings))
 with gzip.open(U / "sec_nport.csv.gz", "wt", newline="") as fh:
     w = csv.writer(fh); w.writerow(["etf_key", "aum", "aum_currency", "aum_as_of", "accession"])
     for key in sorted(aum): w.writerow([aum[key][c] for c in ("etf_key", "aum", "aum_currency", "aum_as_of", "accession")])

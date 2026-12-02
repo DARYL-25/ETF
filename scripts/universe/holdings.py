@@ -5,6 +5,9 @@ Holdings under 0.02% of the fund are dropped and at most 800 are kept per fund, 
 records how many the fund has and what share of it the kept rows cover. One request at a time."""
 import csv, datetime as dt, gzip, io, json, os, re, time, urllib.error, urllib.request
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from provenance import PROV_FIELDS, RETRIEVED_AT, RawStore, append_snapshots, status_for
 
 UA = {"User-Agent": "etf-intelligence-universe/1.0 (+https://github.com/DARYL-25/ETF)"}
 U, H = Path("data/universe"), Path("data/holdings")
@@ -15,6 +18,10 @@ universe = list(csv.DictReader(gzip.open(U / "universe.csv.gz", "rt", encoding="
 by_isin = {r["isin"]: r for r in universe if r["isin"]}
 by_us_ticker = {r["ticker"]: r for r in universe if r["ticker"] and r["source"] == "us"}
 report, probe = {"on": dt.date.today().isoformat()}, {}
+raw = RawStore()
+ONLY = {x.strip() for x in os.environ.get("HOLDINGS_ONLY", "").split(",") if x.strip()}  # run some sources only, e.g. "shanghai"
+# How often each source publishes (blueprint 3.2). All of these publish each business day.
+FREQUENCY = {"State Street": "daily", "ARK Invest": "daily", "Direxion": "daily", "Global X": "daily", "KraneShares": "daily", "Betashares": "daily", "Shanghai Stock Exchange": "daily", "iShares": "daily"}
 holdings, summary = {}, {}
 
 def get(url, timeout=60, referer=None):
@@ -22,7 +29,9 @@ def get(url, timeout=60, referer=None):
     if referer: headers["Referer"] = referer
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as r:
-            return r.read()
+            data = r.read()
+            raw.keep(url, data)
+            return data
     except urllib.error.HTTPError as e:
         if PROBE and "error_body" not in probe: probe["error_body"] = {"url": url, "code": e.code, "headers": dict(e.headers.items()), "body": (lambda b: (gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)[:600].decode("utf-8", "replace"))(e.read())}
         raise
@@ -52,7 +61,9 @@ def store(key, as_of, rows, source, url):
         if k in merged: merged[k]["weight"] += r["weight"]
         else: merged[k] = {"etf_key": key, "holding_key": k, "name": r["name"][:80], "ticker": (r.get("ticker") or "")[:16], "weight": r["weight"], "sector": r.get("sector", "")[:40], "country": r.get("country", "")[:40], "asset_class": r.get("asset_class", "")[:24]}
     holdings[key] = [{**m, "weight": round(m["weight"], 4)} for m in merged.values()]
-    summary[key] = {"etf_key": key, "as_of": as_of, "n_holdings": len(rows), "kept": len(merged), "covered_pct": round(sum(m["weight"] for m in merged.values()), 2), "source": source, "source_url": url}
+    freq = FREQUENCY.get(source, "daily")
+    summary[key] = {"etf_key": key, "as_of": as_of, "n_holdings": len(rows), "kept": len(merged), "covered_pct": round(sum(m["weight"] for m in merged.values()), 2), "source": source, "source_url": url,
+                    "published_at": "", "retrieved_at": RETRIEVED_AT, "frequency": freq, "data_status": status_for(as_of, freq), "raw_sha256": raw.by_url.get(url, "")}
     return True
 
 def parse_date(s):
@@ -332,6 +343,7 @@ def shanghai():
     report["shanghai"] = {"funds": len(funds), "ok": ok, "failed": failed, "errors": errors}
 
 for fn in (ssga_us, spdr_eu, ark, direxion, globalx, kraneshares, betashares, shanghai):
+    if ONLY and fn.__name__ not in ONLY: continue
     try: fn()
     except Exception as e: report[fn.__name__] = f"{type(e).__name__}: {e}"[:200]
 
@@ -352,7 +364,8 @@ if True:
             w = csv.DictWriter(fh, ["etf_key", "holding_key", "name", "ticker", "weight", "sector", "country", "asset_class"]); w.writeheader()
             for k in sorted(holdings): w.writerows(holdings[k])
         with gzip.open(sp, "wt", newline="", encoding="utf-8") as fh:
-            w = csv.DictWriter(fh, ["etf_key", "as_of", "n_holdings", "kept", "covered_pct", "source", "source_url"]); w.writeheader(); w.writerows(summary[k] for k in sorted(summary))
+            w = csv.DictWriter(fh, ["etf_key", "as_of", "n_holdings", "kept", "covered_pct", "source", "source_url", *PROV_FIELDS], restval="", extrasaction="ignore"); w.writeheader(); w.writerows(summary[k] for k in sorted(summary))
+        report["new_snapshots"] = len(append_snapshots(summary, holdings))
 report["etfs"] = len(summary); report["rows"] = sum(len(v) for v in holdings.values())
 (H / "report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False))
 print(json.dumps(report, ensure_ascii=False)[:3000])

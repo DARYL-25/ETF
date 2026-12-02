@@ -95,7 +95,7 @@ const q = (v: unknown): string => {
 
 /** Builds idempotent-free insert SQL for an empty database. Same SQL for local and Supabase. */
 /** Public data tables, in an order that is safe to empty together. User tables never reference them. */
-export const PUBLIC_DATA_TABLES = ["fund_registrations", "account_eligibility", "universe_exposures", "universe_monthly_returns", "holdings", "holdings_summary", "universe_prices", "universe_details", "universe_etfs", "fund_top_holdings", "fund_prices", "fund_exposures", "metric_observations", "share_class_fees", "listings", "share_classes", "fund_categories", "fund_index_relationships", "funds", "categories", "indices", "exchanges", "issuers", "fx_rates", "data_sources"];
+export const PUBLIC_DATA_TABLES = ["holding_snapshots", "fund_registrations", "account_eligibility", "universe_exposures", "universe_monthly_returns", "holdings", "holdings_summary", "universe_prices", "universe_details", "universe_etfs", "fund_top_holdings", "fund_prices", "fund_exposures", "metric_observations", "share_class_fees", "listings", "share_classes", "fund_categories", "fund_index_relationships", "funds", "categories", "indices", "exchanges", "issuers", "fx_rates", "data_sources"];
 
 /** The seed as separate statements, wrapped in begin and commit. */
 export function buildSeedStatements(root: string): string[] {
@@ -445,12 +445,18 @@ export function buildSeedStatements(root: string): string[] {
   if (!existsSync(holdingsPath) || !existsSync(summaryPath)) continue;
   {
     const known = `where exists (select 1 from public.universe_etfs u where u.etf_key = v.etf_key) on conflict do nothing`;
-    const summaries = gunzipSync(readFileSync(summaryPath)).toString("utf8").trim().split(/\r?\n/).slice(1).map((line) => {
-      const [key, asOf, n, kept, covered, source, url] = parseLine(line);
-      return `(${q(current(key))}, ${asOf ? `${q(asOf)}::date` : "null::date"}, ${Number(n)}, ${Number(kept)}, ${Number(covered)}, ${q(source)}, ${q(url)})`;
+    // Provenance columns (published_at ... raw_sha256) are read by name, so files written before they existed still load.
+    const [summaryHead, ...summaryLines] = gunzipSync(readFileSync(summaryPath)).toString("utf8").trim().split(/\r?\n/);
+    const col = Object.fromEntries(parseLine(summaryHead).map((h, i) => [h, i]));
+    const at = (cells: string[], name: string) => (col[name] === undefined ? "" : cells[col[name]] ?? "");
+    const summaries = summaryLines.map((line) => {
+      const c = parseLine(line);
+      const [key, asOf, n, kept, covered, source, url] = c;
+      const published = at(c, "published_at"), retrieved = at(c, "retrieved_at"), status = at(c, "data_status");
+      return `(${q(current(key))}, ${asOf ? `${q(asOf)}::date` : "null::date"}, ${Number(n)}, ${Number(kept)}, ${Number(covered)}, ${q(source)}, ${q(url)}, ${published ? `${q(published.slice(0, 10))}::date` : "null::date"}, ${retrieved ? `${q(retrieved)}::timestamptz` : "null::timestamptz"}, ${q(at(c, "frequency") || null)}, ${q(["official_daily", "official_delayed"].includes(status) ? status : null)}, ${q(at(c, "raw_sha256") || null)})`;
     });
     for (let i = 0; i < summaries.length; i += 500) {
-      out.push(`insert into public.holdings_summary select v.* from (values\n${summaries.slice(i, i + 500).join(",\n")}) as v(etf_key, as_of, n_holdings, kept, covered_pct, source, source_url) ${known};`);
+      out.push(`insert into public.holdings_summary (etf_key, as_of, n_holdings, kept, covered_pct, source, source_url, published_at, retrieved_at, frequency, data_status, raw_sha256) select v.* from (values\n${summaries.slice(i, i + 500).join(",\n")}) as v(etf_key, as_of, n_holdings, kept, covered_pct, source, source_url, published_at, retrieved_at, frequency, data_status, raw_sha256) ${known};`);
     }
     const lines = gunzipSync(readFileSync(holdingsPath)).toString("utf8").trim().split(/\r?\n/).slice(1);
     for (let i = 0; i < lines.length; i += 1000) {
@@ -496,6 +502,20 @@ export function buildSeedStatements(root: string): string[] {
         return `(${q(current(key))}, ${q(month + "-01")}::date, ${Number(value)}, 'SEC N-PORT')`;
       });
       out.push(`insert into public.universe_monthly_returns select v.* from (values\n${values.join(",\n")}) as v(etf_key, month, return_pct, source) where exists (select 1 from public.universe_etfs u where u.etf_key = v.etf_key) on conflict do nothing;`);
+    }
+  }
+
+  // Index of every holdings composition collected (append-only file; scripts/universe/provenance.py).
+  const snapPath = join(root, "data/holdings/snapshots.csv.gz");
+  if (existsSync(snapPath)) {
+    const lines = gunzipSync(readFileSync(snapPath)).toString("utf8").trim().split(/\r?\n/).slice(1);
+    const d = (v: string) => (v ? `${q(v.slice(0, 10))}::date` : "null::date");
+    for (let i = 0; i < lines.length; i += 2000) {
+      const values = lines.slice(i, i + 2000).map((line) => {
+        const [key, eff, source, url, published, retrieved, freq, status, n, content, rawSha, archive] = parseLine(line);
+        return `(${q(current(key))}, ${d(eff)}, ${q(source)}, ${q(url || null)}, ${d(published)}, ${retrieved ? `${q(retrieved)}::timestamptz` : "null::timestamptz"}, ${q(freq || null)}, ${q(status || null)}, ${Number(n) || 0}, ${q(content)}, ${q(rawSha || null)}, ${q(archive || null)})`;
+      });
+      out.push(`insert into public.holding_snapshots select v.* from (values\n${values.join(",\n")}) as v(etf_key, effective_date, source, source_url, published_at, retrieved_at, frequency, data_status, n_rows, content_sha256, raw_sha256, archive) on conflict do nothing;`);
     }
   }
 
