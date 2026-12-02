@@ -1,15 +1,15 @@
 {
   "esma_funds": 22496,
-  "esma_lei_matches": 878,
-  "esma_name_matches": 3161,
+  "esma_lei_matches": 877,
+  "esma_name_matches": 3190,
   "finma_text_rows": 18,
   "finma_rows": 18,
   "finma_name_matches": 0,
   "finma_prefix_matches": 0,
-  "euronext_paris_listings": 515,
-  "euronext_pea_yes": 86,
-  "euronext_pea_no": 364,
+  "euronext_paris_listings": 512,
+  "euronext_pea_yes": 85,
+  "euronext_pea_no": 361,
   "euronext_failed": 0,
-  "registrations": 46090,
-  "registered_isins": 3488
+  "registrations": 46482,
+  "registered_isins": 3518
 }
