@@ -1,7 +1,7 @@
 {
  "ssga_us": {
   "ok": true,
-  "result": 186
+  "result": 187
  },
  "amundi": {
   "ok": true,
@@ -17,14 +17,12 @@
   "result": {
    "uk": {
     "etfs": 932,
-    "unmatched": 10,
+    "unmatched": 6,
     "unmatched_sample": [
      "IE00B4NCWG09",
      "IE00B4LHWP62",
      "IE00B4ND3602",
      "IE00B4556L06",
-     "IE000XUP1YJ6",
-     "IE000RTH4GS9",
      "IE000Q2P3ZQ3",
      "XS2940466316"
     ]
@@ -43,10 +41,10 @@
   "ok": true,
   "result": {
    "found": 181,
-   "not_in_universe": 0
+   "not_in_universe": 1
   }
  },
- "fees": 1779,
- "fund_size": 1779,
- "on": "2026-12-01"
+ "fees": 1784,
+ "fund_size": 1784,
+ "on": "2026-12-03"
 }
