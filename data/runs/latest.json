@@ -1,0 +1,400 @@
+{
+ "checked_at": "2026-12-04T06:53:35+00:00",
+ "jobs": [
+  {
+   "workflow": "Daily prices",
+   "file": "daily.yml",
+   "every_days": 1,
+   "result": "failure",
+   "started": "2026-12-04T06:03:28+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/47278376320",
+   "id": 47278376320,
+   "event": "schedule",
+   "age_days": 0.0,
+   "failed_steps": [
+    "Load into the live database, when one is configured"
+   ],
+   "errors": [
+    "Database connection failed ((EAUTHQUERY) authentication query failed: connection to database not available); retrying in 120 s",
+    ": new DatabaseError(messageValue, LATEINIT_LENGTH, name)",
+    "error: (EAUTHQUERY) authentication query failed: connection to database not available",
+    "at parseErrorMessage (/home/runner/work/ETF/ETF/node_modules/pg-protocol/src/parser.ts:395:9)",
+    "severity: 'FATAL',",
+    "##[error]Process completed with exit code 1."
+   ]
+  },
+  {
+   "workflow": "SEC holdings filings (daily)",
+   "file": "nport-live.yml",
+   "every_days": 1,
+   "result": "success",
+   "started": "2026-12-03T09:27:52+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/47076267165",
+   "id": 47076267165,
+   "event": "schedule",
+   "age_days": 0.9
+  },
+  {
+   "workflow": "Weekly holdings",
+   "file": "holdings.yml",
+   "every_days": 7,
+   "result": "success",
+   "started": "2026-11-29T15:49:52+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/46280594182",
+   "id": 46280594182,
+   "event": "schedule",
+   "age_days": 4.6
+  },
+  {
+   "workflow": "Weekly ETF list",
+   "file": "universe.yml",
+   "every_days": 7,
+   "result": "failure",
+   "started": "2026-11-30T15:18:09+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/46448730510",
+   "id": 46448730510,
+   "event": "schedule",
+   "age_days": 3.6,
+   "failed_steps": [
+    "Run python scripts/universe/merge.py"
+   ],
+   "errors": [
+    "india {'ok': False, 'rows': 359, 'distinct_isin': 359, 'on': '2026-11-05', 'error': 'HTTPError: HTTP Error 403: Forbidden', 'trace': 'b/python3.12/urllib/request.py\", line 559, in error\\n    return self._call_chain(*args",
+    "china_sz {'ok': False, 'error': 'URLError: <urlopen error [Errno 104] Connection reset by peer>', 'trace': ' 492, in _call_chain\\n    result = func(*args)\\n             ^^^^^^^^^^^\\n  File \"/opt/hostedtoolcache/Python/3.",
+    "Traceback (most recent call last):",
+    "KeyError: 'ticker'",
+    "##[error]Process completed with exit code 1."
+   ]
+  },
+  {
+   "workflow": "Monthly issuer factsheets",
+   "file": "documents.yml",
+   "every_days": 31,
+   "result": "success",
+   "started": "2026-11-23T14:52:50+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/45198952595",
+   "id": 45198952595,
+   "event": "workflow_dispatch",
+   "age_days": 10.7
+  },
+  {
+   "workflow": "Monthly ETF details",
+   "file": "details.yml",
+   "every_days": 31,
+   "result": "never ran"
+  },
+  {
+   "workflow": "SEC fund filings (N-PORT)",
+   "file": "nport.yml",
+   "every_days": 31,
+   "result": "success",
+   "started": "2026-12-04T06:44:20+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/47283657873",
+   "id": 47283657873,
+   "event": "schedule",
+   "age_days": 0.0
+  },
+  {
+   "workflow": "Fund availability",
+   "file": "availability.yml",
+   "every_days": 31,
+   "result": "success",
+   "started": "2026-12-02T21:51:40+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893660",
+   "id": 46978893660,
+   "event": "push",
+   "age_days": 1.4
+  },
+  {
+   "workflow": "Quarterly SEC fees",
+   "file": "sec.yml",
+   "every_days": 92,
+   "result": "never ran"
+  },
+  {
+   "workflow": "Sync live database",
+   "file": "sync-db.yml",
+   "every_days": null,
+   "result": "cancelled",
+   "started": "2026-12-02T21:51:40+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893731",
+   "id": 46978893731,
+   "event": "push",
+   "age_days": 1.4,
+   "failed_steps": [],
+   "errors": []
+  }
+ ],
+ "sources": [
+  {
+   "source": "ESMA FIRDS register",
+   "id": "esma-firds",
+   "gives": "European ETF list (ISIN, venues)",
+   "rights": "Public register; reuse with attribution",
+   "refreshed": "2026-12-02",
+   "status": "ok",
+   "reason": "",
+   "detail": "112877 rows"
+  },
+  {
+   "source": "FCA FIRDS register",
+   "id": "fca-firds",
+   "gives": "UK ETF list",
+   "rights": "Public register; reuse with attribution",
+   "refreshed": "2026-12-02",
+   "status": "ok",
+   "reason": "",
+   "detail": "191339 rows"
+  },
+  {
+   "source": "Nasdaq Trader symbol directory",
+   "id": "nasdaq-trader",
+   "gives": "US ETF list (tickers)",
+   "rights": "Public file; check terms before commercial display",
+   "refreshed": "2026-12-02",
+   "status": "ok",
+   "reason": "",
+   "detail": "5839 rows"
+  },
+  {
+   "source": "GLEIF LEI records",
+   "id": "gleif",
+   "gives": "Issuer legal names and countries",
+   "rights": "CC0, free reuse",
+   "refreshed": "2026-12-02",
+   "status": "ok",
+   "reason": "",
+   "detail": "6973 rows"
+  },
+  {
+   "source": "OpenFIGI mapping",
+   "id": "openfigi",
+   "gives": "Tickers and venues by ISIN",
+   "rights": "Free API within rate limits; FIGI is an open standard",
+   "refreshed": "2026-12-02",
+   "status": "ok",
+   "reason": "",
+   "detail": ""
+  },
+  {
+   "source": "SEC Form N-PORT filings (EDGAR)",
+   "id": "sec-nport-filings",
+   "gives": "US ETF holdings, fund size, monthly returns",
+   "rights": "US government data, public domain",
+   "refreshed": "2026-12-03",
+   "status": "ok",
+   "reason": "",
+   "detail": "4035 funds, positions dated 31 May to 31 Oct 2026"
+  },
+  {
+   "source": "SEC Form N-PORT data sets",
+   "id": "sec-nport-datasets",
+   "gives": "Backstop for US holdings",
+   "rights": "US government data, public domain",
+   "refreshed": "2026-12-04",
+   "status": "ok",
+   "reason": "",
+   "detail": ""
+  },
+  {
+   "source": "SEC prospectus risk/return data sets",
+   "id": "sec-rr",
+   "gives": "US fees",
+   "rights": "US government data, public domain",
+   "refreshed": "2026-11-15",
+   "status": "ok",
+   "reason": "",
+   "detail": ""
+  },
+  {
+   "source": "SEC financial statement data sets",
+   "id": "sec-fsds",
+   "gives": "Industry (SIC) of listed companies, for sectors",
+   "rights": "US government data, public domain",
+   "refreshed": "2026-12-04",
+   "status": "ok",
+   "reason": "",
+   "detail": ""
+  },
+  {
+   "source": "State Street holdings files",
+   "id": "ssga",
+   "gives": "Holdings, NAV, fees (US and Europe)",
+   "rights": "Public files answering a plain request; terms not reviewed for commercial reuse",
+   "refreshed": "2026-11-29",
+   "status": "ok",
+   "reason": "",
+   "detail": "184 funds read, 2 failed; 313 funds, positions dated 30 Aug to 27 Nov 2026"
+  },
+  {
+   "source": "ARK Invest holdings files",
+   "id": "ark",
+   "gives": "Holdings",
+   "rights": "Public files; terms not reviewed",
+   "refreshed": "2026-11-29",
+   "status": "ok",
+   "reason": "",
+   "detail": "7 funds read, 0 failed; 7 funds, positions dated 02 Jan to 27 Nov 2026"
+  },
+  {
+   "source": "Global X holdings files",
+   "id": "globalx",
+   "gives": "Holdings",
+   "rights": "Public files; terms not reviewed",
+   "refreshed": "2026-11-29",
+   "status": "ok",
+   "reason": "",
+   "detail": "115 funds read, 2 failed; 115 funds, positions dated 27 Nov to 27 Nov 2026"
+  },
+  {
+   "source": "KraneShares holdings files",
+   "id": "kraneshares",
+   "gives": "Holdings",
+   "rights": "Public files; terms not reviewed",
+   "refreshed": "2026-11-29",
+   "status": "ok",
+   "reason": "",
+   "detail": "28 funds read, 0 failed; 28 funds, positions dated 27 Nov to 27 Nov 2026"
+  },
+  {
+   "source": "Direxion holdings files",
+   "id": "direxion",
+   "gives": "Holdings (funds holding securities directly)",
+   "rights": "Public files; terms not reviewed",
+   "refreshed": "2026-11-29",
+   "status": "ok",
+   "reason": "",
+   "detail": "20 funds read, 114 failed; 26 funds, positions dated 13 Nov to 27 Nov 2026. Leveraged funds built on swaps publish no holdings file; they are left out on purpose."
+  },
+  {
+   "source": "Betashares holdings files",
+   "id": "betashares",
+   "gives": "Holdings (Australia)",
+   "rights": "Public files; terms not reviewed",
+   "refreshed": "2026-11-29",
+   "status": "ok",
+   "reason": "",
+   "detail": "101 funds read, 9 failed; 101 funds, positions dated 26 Nov to 26 Nov 2026"
+  },
+  {
+   "source": "Shanghai Stock Exchange composition files",
+   "id": "sse",
+   "gives": "Holdings of Shanghai ETFs",
+   "rights": "Exchange publication; terms not reviewed",
+   "refreshed": "2026-11-29",
+   "status": "failed",
+   "reason": "510010: HTTPError: HTTP Error 403: Forbidden; 510020: HTTPError: HTTP Error 403: Forbidden; 510030: HTTPError: HTTP Error 403: Forbidden",
+   "detail": "0 funds read, 15 failed; 920 funds, positions dated 12 Nov to 27 Nov 2026"
+  },
+  {
+   "source": "Issuer fund lists (iShares, State Street, Amundi, SPDR Europe)",
+   "id": "issuer-feeds",
+   "gives": "Fees, fund size, NAV",
+   "rights": "Public product data; terms not reviewed for commercial reuse",
+   "refreshed": "2026-12-04",
+   "status": "ok",
+   "reason": "",
+   "detail": ""
+  },
+  {
+   "source": "Issuer NAVs and exchange closes",
+   "id": "issuer-nav",
+   "gives": "Daily NAV history",
+   "rights": "NAV published by issuers; exchange closes as open data",
+   "refreshed": "2026-12-04",
+   "status": "ok",
+   "reason": "",
+   "detail": ""
+  },
+  {
+   "source": "ECB reference rates",
+   "id": "ecb-fx",
+   "gives": "Exchange rates",
+   "rights": "Free reuse including commercial, quoting the source",
+   "refreshed": "2026-12-04",
+   "status": "ok",
+   "reason": "",
+   "detail": "29 rows"
+  },
+  {
+   "source": "Issuer factsheets (iShares, HSBC, Amundi and others)",
+   "id": "factsheets",
+   "gives": "Fees, size, top-10 holdings, exposures",
+   "rights": "Individual facts with attribution; terms not reviewed",
+   "refreshed": "2026-11-23",
+   "status": "ok",
+   "reason": "",
+   "detail": ""
+  },
+  {
+   "source": "ESMA and FINMA registers, Euronext PEA lists",
+   "id": "registrations",
+   "gives": "Where each fund may be sold, PEA eligibility",
+   "rights": "Public registers",
+   "refreshed": "2026-12-02",
+   "status": "ok",
+   "reason": "",
+   "detail": ""
+  },
+  {
+   "source": "iShares holdings files (Europe)",
+   "id": "ishares-holdings",
+   "gives": "Holdings",
+   "rights": "Served only after a visitor chooses an investor type and accepts terms",
+   "status": "blocked",
+   "reason": "Needs accepting the site's terms; not automated. Route: data agreement with BlackRock or a licensed feed."
+  },
+  {
+   "source": "Vanguard holdings (Europe)",
+   "id": "vanguard-holdings",
+   "gives": "Holdings, fees",
+   "rights": "Served after accepting terms",
+   "status": "blocked",
+   "reason": "Terms gate. Owner-downloaded files can be imported (scripts/universe/import_issuer_files.py)."
+  },
+  {
+   "source": "Xtrackers holdings",
+   "id": "xtrackers-holdings",
+   "gives": "Holdings, fees",
+   "rights": "Served after accepting terms",
+   "status": "blocked",
+   "reason": "Terms gate. Route: DWS data agreement."
+  },
+  {
+   "source": "Amundi holdings",
+   "id": "amundi-holdings",
+   "gives": "Holdings",
+   "rights": "Served after accepting terms",
+   "status": "blocked",
+   "reason": "Terms gate; factsheet top-10 holdings are collected instead."
+  },
+  {
+   "source": "Invesco holdings (Europe)",
+   "id": "invesco-holdings",
+   "gives": "Holdings",
+   "rights": "Not verified",
+   "status": "blocked",
+   "reason": "Documented download addresses redirect; access not verified."
+  },
+  {
+   "source": "NSE India ETF list",
+   "id": "india-nse",
+   "gives": "Indian ETF list",
+   "rights": "Exchange list",
+   "refreshed": "2026-11-05",
+   "status": "failed",
+   "reason": "TimeoutError: The read operation timed out",
+   "detail": "359 rows"
+  },
+  {
+   "source": "Shenzhen Stock Exchange ETF list",
+   "id": "shenzhen",
+   "gives": "Shenzhen ETF list",
+   "rights": "Exchange list",
+   "refreshed": "2026-12-02",
+   "status": "failed",
+   "reason": "URLError: <urlopen error [Errno 104] Connection reset by peer>",
+   "detail": ""
+  }
+ ]
+}
