@@ -1,11 +1,11 @@
 {
- "on": "2026-11-28",
+ "on": "2026-12-04",
  "page": "https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets",
  "zips": [
   "https://www.sec.gov/files/dera/data/form-n-port-data-sets/2026q3_nport.zip",
   "https://www.sec.gov/files/dera/data/form-n-port-data-sets/2026q2_nport.zip"
  ],
- "series_matched": 4524,
+ "series_matched": 4556,
  "size_2026q3_mb": 441,
  "files_2026q3": [
   "nport_metadata.json",
@@ -72,12 +72,13 @@
   "OTHER_DERIV.tsv",
   "OTHER_DERIV_NOTIONAL_AMOUNT.tsv"
  ],
- "series_with_report": 4238,
- "bulk_replaced": 0,
- "kept_newer_filings": 2256,
- "monthly_returns": 25584,
- "etfs_with_size": 4238,
- "us_etfs_total": 5617,
- "etfs_with_sec_holdings": 3992,
- "holding_rows": 272428
+ "series_with_report": 4232,
+ "bulk_replaced": 30,
+ "kept_newer_filings": 2408,
+ "monthly_returns": 25541,
+ "new_snapshots": 30,
+ "etfs_with_size": 4232,
+ "us_etfs_total": 5667,
+ "etfs_with_sec_holdings": 4035,
+ "holding_rows": 274194
 }
