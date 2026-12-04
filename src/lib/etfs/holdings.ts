@@ -5,7 +5,13 @@ export type HoldingsSummary = {
   etf_key: string; as_of: string | null; n_holdings: number; kept: number; covered_pct: number; source: string; source_url: string | null;
   /** Provenance (migration 0017). Absent until that migration has run, so read loosely. */
   published_at?: string | null; retrieved_at?: string | null; frequency?: string | null; data_status?: "official_daily" | "official_delayed" | null; raw_sha256?: string | null;
+  /** Share of the invested holdings (cash and derivatives left out) whose source gives a country or a sector (migration 0018). */
+  country_coverage_pct?: number | null; sector_coverage_pct?: number | null;
 };
+/** Labels of the slices that are not a country or sector. */
+export const OTHER = "Other", UNCLASSIFIED = "Not classified";
+/** Below this share of labelled holdings, a fund's split says more about its file than about the fund, so it is not shown. */
+export const MIN_COVERAGE_PCT = 50;
 export type Slice = { label: string; weight_pct: number };
 
 export const getHoldingsSummary = async (etfKey: string) =>
@@ -15,14 +21,16 @@ export const getHoldingsSummary = async (etfKey: string) =>
 export const getTopHoldingsFull = (etfKey: string, limit = 10) =>
   query<Holding>("select holding_key, name, ticker, weight_pct, sector, country from public.holdings where etf_key = $1 order by weight_pct desc limit $2", [etfKey, limit]);
 
-/** Weights grouped by sector or country, largest first. Cash and derivatives lines are left out of sectors. */
-export const getBreakdown = (etfKey: string, by: "sector" | "country", limit = 10) =>
+/**
+ * A fund's country or sector split over its invested holdings, summing to 100: largest first, then "Other" and
+ * "Not classified" (holdings whose source gives no label). Precomputed when the data is loaded. Empty before
+ * migration 0018 has run.
+ */
+export const getBreakdown = (etfKey: string, by: "sector" | "country") =>
   query<Slice>(
-    `select ${by} as label, sum(weight_pct) as weight_pct from public.holdings
-     where etf_key = $1 and ${by} is not null and ${by} not in ('', '-', 'Cash and/or Derivatives', 'Unassigned')
-     group by 1 order by 2 desc limit $2`,
-    [etfKey, limit],
-  );
+    `select label, weight_pct::float as weight_pct from public.holdings_exposure where etf_key = $1 and dimension = $2
+     order by (label in ('Other', 'Not classified')), weight_pct desc`, [etfKey, by],
+  ).catch(() => [] as Slice[]);
 
 export type Overlap = { a: string; b: string; overlap_pct: number; shared: number };
 
@@ -90,8 +98,9 @@ export async function lookThrough(weights: Record<string, number>): Promise<Look
   const base = `from public.holdings h join jsonb_each_text($1::jsonb) w on w.key = h.etf_key`;
   const [holdings, sectors, countries, covered] = await Promise.all([
     query<Slice & { ticker: string | null; holding_key: string }>(`select h.holding_key, min(h.name) as label, min(h.ticker) as ticker, sum(h.weight_pct * w.value::float / 100) as weight_pct ${base} group by h.holding_key order by 4 desc limit 48`, [share]),
-    query<Slice>(`select h.sector as label, sum(h.weight_pct * w.value::float / 100) as weight_pct ${base} where h.sector is not null and h.sector not in ('', '-') group by 1 order by 2 desc limit 12`, [share]),
-    query<Slice>(`select h.country as label, sum(h.weight_pct * w.value::float / 100) as weight_pct ${base} where h.country is not null and h.country not in ('', '-') group by 1 order by 2 desc limit 12`, [share]),
+    // Each fund's split (summing to 100, with its "Not classified" part) weighted by the fund's share of the portfolio.
+    query<Slice>(`select e.label, sum(e.weight_pct::float * w.value::float / 100) as weight_pct from public.holdings_exposure e join jsonb_each_text($1::jsonb) w on w.key = e.etf_key where e.dimension = 'sector' group by 1 order by (e.label in ('Other', 'Not classified')), 2 desc limit 16`, [share]).catch(() => [] as Slice[]),
+    query<Slice>(`select e.label, sum(e.weight_pct::float * w.value::float / 100) as weight_pct from public.holdings_exposure e join jsonb_each_text($1::jsonb) w on w.key = e.etf_key where e.dimension = 'country' group by 1 order by (e.label in ('Other', 'Not classified')), 2 desc limit 20`, [share]).catch(() => [] as Slice[]),
     query<{ covered: number }>(`select coalesce(sum(w.value::float), 0) as covered from jsonb_each_text($1::jsonb) w where exists (select 1 from public.holdings_summary s where s.etf_key = w.key)`, [share]),
   ]);
   return { holdings, sectors, countries, covered_pct: covered[0].covered };
@@ -148,3 +157,9 @@ export const getFactsheetExposure = (etfKey: string, by: "sector" | "country") =
   query<Slice & { source: string; source_url: string | null; as_of: string | null }>(
     "select label, weight_pct, source, source_url, as_of::text from public.universe_exposures where etf_key = $1 and dimension = $2 order by weight_pct desc",
     [etfKey, by]);
+
+export type QualityFlag = { check_id: string; severity: "block" | "warn"; field: string; detail: string; found_on: string };
+
+/** Checks this fund failed at the last data load (scripts in src/lib/db/quality-sql.ts). Empty before migration 0018. */
+export const getQualityFlags = (etfKey: string) =>
+  query<QualityFlag>("select check_id, severity, field, detail, found_on::text from public.data_quality_flags where etf_key = $1", [etfKey]).catch(() => [] as QualityFlag[]);

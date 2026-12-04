@@ -6,7 +6,7 @@ on:
     - cron: "29 6 3 * *"
   push:
     branches: [main]
-    paths: ["scripts/universe/nport.py", ".github/workflows/nport.yml"]
+    paths: ["scripts/universe/nport.py", "scripts/universe/nport_common.py", ".github/workflows/nport.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -32,6 +32,8 @@ jobs:
       - run: python3 scripts/universe/nport.py
         env:
           SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
+      - name: Fill countries from each fund's own SEC filing
+        run: python3 scripts/universe/enrich.py
       - name: Give every holding a sector
         run: python3 scripts/universe/classify.py
         env:
@@ -54,5 +56,7 @@ jobs:
       - name: Load into the live database, when one is configured
         env:
           SYNC_DATABASE_URL: ${{ secrets.SYNC_DATABASE_URL }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://etf-intelligence.com' }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: |
           if [ -n "$SYNC_DATABASE_URL" ]; then npm ci --no-audit --no-fund && npx tsx scripts/sync-db.ts; else echo "No SYNC_DATABASE_URL secret, skipped."; fi

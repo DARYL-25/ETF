@@ -23,6 +23,8 @@ jobs:
       - name: Load the database
         env:
           SYNC_DATABASE_URL: ${{ secrets.SYNC_DATABASE_URL }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://etf-intelligence.com' }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: |
           if [ -z "$SYNC_DATABASE_URL" ]; then echo "::warning::No SYNC_DATABASE_URL secret, nothing loaded."; exit 0; fi
           npm ci --no-audit --no-fund

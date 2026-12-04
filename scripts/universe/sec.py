@@ -71,7 +71,10 @@ for link in reversed(links[-8:]):
                 if not key: continue
                 rank = (filed.get(r["adsh"], ""), r["tag"] == "NetExpensesOverAssets")
                 if key not in fees or rank > fees[key][0]:
-                    fees[key] = (rank, float(r["value"]) * 100, "net" if r["tag"] == "NetExpensesOverAssets" else "gross_sec", r["adsh"])
+                    # XBRL states ratios as decimals (0.0099 for 0.99%). Some filing agents tag the percentage itself
+                    # (0.99): no ETF charges 25% a year, so a value of 0.25 or more is read as a percentage.
+                    v = float(r["value"])
+                    fees[key] = (rank, v if v >= 0.25 else v * 100, "net" if r["tag"] == "NetExpensesOverAssets" else "gross_sec", r["adsh"])
     report[f"after_{link[-14:]}"] = len(fees)
 with gzip.open(OUT.parent / "sec_fees.csv.gz", "wt", newline="") as fh:
     w = csv.writer(fh); w.writerow(["etf_key", "fee_pct", "fee_type", "filed", "adsh"])

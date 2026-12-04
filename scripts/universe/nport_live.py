@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nport_common import H, SOURCE, fund_rows, read_sec_files, write_sec_files
+from nport_common import H, SOURCE, fund_rows, read_positions, read_sec_files, reference_rows, write_positions, write_sec_files
 from provenance import RETRIEVED_AT, append_snapshots, sha256
 
 contact = os.environ.get("SEC_CONTACT_EMAIL")
@@ -98,7 +98,9 @@ def parse(xml_bytes):
         t = local(el.tag)
         if event == "start":
             path.append(t)
-            if t == "invstOrSec": pos = {"name": "", "title": "", "weight": None, "country": "", "asset": "", "issuer": "", "id": len(out["positions"])}
+            if t == "invstOrSec": pos = {"name": "", "title": "", "weight": None, "country": "", "asset": "", "issuer": "", "id": len(out["positions"]), "isin": "", "cusip": "", "sedol": ""}
+            elif pos is not None and t == "isin": pos["isin"] = pos["isin"] or el.get("value", "")
+            elif pos is not None and t == "other" and "SEDOL" in (el.get("otherDesc") or "").upper(): pos["sedol"] = pos["sedol"] or el.get("value", "")
             continue
         path.pop()
         text = (el.text or "").strip()
@@ -107,6 +109,7 @@ def parse(xml_bytes):
             elif t == "title": pos["title"] = text
             elif t == "pctVal": pos["weight"] = float(text) if re.fullmatch(r"-?\d+(\.\d+)?(E-?\d+)?", text, re.I) else None
             elif t == "invCountry": pos["country"] = text
+            elif t == "cusip" and path and path[-1] == "invstOrSec": pos["cusip"] = text
             elif t == "assetCat": pos["asset"] = text
             elif t == "assetConditional": pos["asset"] = pos["asset"] or el.get("assetCat", "")
             elif t == "issuerCat": pos["issuer"] = text
@@ -125,10 +128,11 @@ def parse(xml_bytes):
 
 # 3-4. Read each filing and keep it where it is newer.
 summary, holdings = read_sec_files()
+positions = read_positions()
 aum = {}
 if (U / "sec_nport.csv.gz").exists():
     aum = {r["etf_key"]: r for r in csv.DictReader(gzip.open(U / "sec_nport.csv.gz", "rt", encoding="utf-8"))}
-updated, skipped, errors, other_series = 0, 0, [], 0
+updated, skipped, errors, other_series, refs = 0, 0, [], 0, 0
 for filed, cik, acc, primary in filings[:MAX_FILINGS]:
     folder = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}"
     try:
@@ -149,7 +153,12 @@ for filed, cik, acc, primary in filings[:MAX_FILINGS]:
     for key in sorted(keys):
         if rep["net_assets"] and (key not in aum or aum[key]["aum_as_of"] < date):
             aum[key] = {"etf_key": key, "aum": str(round(rep["net_assets"])), "aum_currency": "USD", "aum_as_of": date, "accession": acc}
-        if key in with_issuer: continue
+        if key in with_issuer:
+            # The issuer's file stays the holdings; the filing only lends each position's country.
+            if not positions.get(key) or positions[key][0][1] < date:
+                ref = reference_rows(key, date, acc, rep["positions"])
+                if ref: positions[key] = ref; refs += 1
+            continue
         old = summary.get(key)
         if old and old["as_of"] >= date and holdings.get(key): skipped += 1; continue
         rows, n, covered = fund_rows(key, rep["positions"])
@@ -161,6 +170,8 @@ for filed, cik, acc, primary in filings[:MAX_FILINGS]:
         updated += 1
 
 write_sec_files(summary, holdings)
+write_positions(positions)
+report["country_references"] = {"updated": refs, "funds": len(positions)}
 report["new_snapshots"] = len(append_snapshots(summary, holdings))
 with gzip.open(U / "sec_nport.csv.gz", "wt", newline="") as fh:
     w = csv.writer(fh); w.writerow(["etf_key", "aum", "aum_currency", "aum_as_of", "accession"])

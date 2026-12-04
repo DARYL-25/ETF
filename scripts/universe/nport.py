@@ -10,13 +10,15 @@ Writes:
   data/universe/sec_returns.csv.gz    official monthly total returns per ETF share class
   data/holdings/sec_holdings.csv.gz   holdings, same columns as holdings.csv.gz, only for ETFs without issuer holdings
   data/holdings/sec_summary.csv.gz    one row per ETF in sec_holdings, same columns as summary.csv.gz
+  data/holdings/sec_positions.csv.gz  for ETFs with issuer holdings: each position's identifiers and country in
+                                      the fund's own report, used to fill countries the issuer file leaves out
   data/universe/details/nport_report.json
 N-PORT has country and asset type for each position but no GICS sector, so sector stays empty.
 SEC asks clients to state a contact, read from the SEC_CONTACT_EMAIL repository secret."""
 import csv, datetime as dt, gzip, io, json, os, re, shutil, sys, tempfile, time, urllib.request, zipfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nport_common import ASSET, COUNTRY, SOURCE, fund_rows, read_sec_files, write_sec_files
+from nport_common import ASSET, COUNTRY, SOURCE, fund_rows, read_positions, read_sec_files, reference_rows, write_positions, write_sec_files
 from provenance import RETRIEVED_AT, append_snapshots
 
 contact = os.environ.get("SEC_CONTACT_EMAIL")
@@ -118,25 +120,46 @@ for quarter, url in zips:
             report[f"returns_{quarter}"] = str(e)[:200]
 report["series_with_report"] = len(best)
 
-# Holdings of the chosen reports, only for ETFs with no issuer holdings.
-wanted = {}
+# Holdings of the chosen reports: in full for ETFs with no issuer holdings, and as country references for the others.
+wanted, refs_wanted = {}, {}
+positions = read_positions()
 for s, (date, acc, na, quarter) in best.items():
     keys = [k for k in series_etfs[s] if k not in with_issuer]
     if keys: wanted[acc] = (keys, date, quarter)
+    ref_keys = [k for k in series_etfs[s] if k in with_issuer and (not positions.get(k) or positions[k][0][1] < date)]
+    if ref_keys: refs_wanted[acc] = (ref_keys, date, quarter)
 by_acc = {}
 for quarter, _ in zips:
     path = tmp / f"{quarter}.zip"
-    accs = {a for a, (_, _, q) in wanted.items() if q == quarter}
+    accs = {a for a, (_, _, q) in wanted.items() if q == quarter} | {a for a, (_, _, q) in refs_wanted.items() if q == quarter}
     if not accs or not path.exists(): continue
     with zipfile.ZipFile(path) as z:
+        ids = {}
         for r in tsv(z, "FUND_REPORTED_HOLDING.tsv"):
             a = r["ACCESSION_NUMBER"]
             if a not in accs: continue
             w = num(r.get("PERCENTAGE"))
             if w is None: continue
-            by_acc.setdefault(a, []).append({"name": (r.get("ISSUER_NAME") or r.get("ISSUER_TITLE") or "").strip(), "weight": w,
-                "country": r.get("INVESTMENT_COUNTRY") or "", "asset": r.get("ASSET_CAT") or "", "issuer": r.get("ISSUER_TYPE") or "", "id": r.get("HOLDING_ID")})
+            pos = {"name": (r.get("ISSUER_NAME") or r.get("ISSUER_TITLE") or "").strip(), "weight": w,
+                   "country": r.get("INVESTMENT_COUNTRY") or "", "asset": r.get("ASSET_CAT") or "", "issuer": r.get("ISSUER_TYPE") or "", "id": r.get("HOLDING_ID"),
+                   "cusip": r.get("ISSUER_CUSIP") or "", "isin": "", "sedol": ""}
+            by_acc.setdefault(a, []).append(pos)
+            if a in refs_wanted and pos["id"]: ids[pos["id"]] = pos
+        # ISIN and SEDOL sit in their own table, by holding.
+        if ids and "IDENTIFIERS.tsv" in z.namelist():
+            for r in tsv(z, "IDENTIFIERS.tsv"):
+                pos = ids.get(r.get("HOLDING_ID"))
+                if not pos: continue
+                if r.get("IDENTIFIER_ISIN"): pos["isin"] = pos["isin"] or r["IDENTIFIER_ISIN"]
+                if "SEDOL" in (r.get("OTHER_IDENTIFIER_DESC") or "").upper(): pos["sedol"] = pos["sedol"] or r.get("OTHER_IDENTIFIER") or ""
     path.unlink()
+ref_updates = 0
+for acc, (keys, date, _) in refs_wanted.items():
+    for key in keys:
+        ref = reference_rows(key, date, acc, by_acc.get(acc, []))
+        if ref: positions[key] = ref; ref_updates += 1
+write_positions(positions)
+report["country_references"] = {"updated": ref_updates, "funds": len(positions)}
 shutil.rmtree(tmp, ignore_errors=True)
 
 # A fund's own filing, read by nport_live.py as soon as EDGAR publishes it, can be newer than the bulk data set.

@@ -1,13 +1,21 @@
 {
- "on": "2026-12-03",
- "issuer_companies": 7088,
+ "on": "2026-12-04",
+ "funds_with_own_sector_scheme": [
+  "IE00B8GF1M35",
+  "IE00BH4GR342"
+ ],
+ "issuer_companies": 5204,
  "sec_map_entries": 7188,
  "share_of_weight_pct": {
   "holdings.csv.gz": {
-   "with_sector": 20.3
+   "with_sector": 20.2,
+   "filled_issuer": 0.1,
+   "filled_sec": 0.0
   },
   "sec_holdings.csv.gz": {
-   "with_sector": 61.3
+   "with_sector": 56.7,
+   "filled_issuer": 34.8,
+   "filled_sec": 6.0
   },
   "factsheet_holdings.csv.gz": {
    "with_sector": 57.1

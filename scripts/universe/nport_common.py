@@ -4,9 +4,16 @@ from pathlib import Path
 
 H = Path("data/holdings")
 KEEP, MIN_WEIGHT = 150, 0.05  # holdings kept per fund, largest first, and the smallest weight kept
-HOLD_HEADER = ["etf_key", "holding_key", "name", "ticker", "weight", "sector", "country", "asset_class"]
+# isin, cusip and sedol as the source gives them (validated); country_source says who stated the country.
+# sector_source: "" when the source gave the sector, else how classify.py inferred it (recomputed every run).
+HOLD_HEADER = ["etf_key", "holding_key", "name", "ticker", "weight", "sector", "country", "asset_class", "isin", "cusip", "sedol", "country_source", "sector_source"]
 SUM_HEADER = ["etf_key", "as_of", "n_holdings", "kept", "covered_pct", "source", "source_url", "published_at", "retrieved_at", "frequency", "data_status", "raw_sha256"]
 SOURCE = "SEC N-PORT"
+# For funds whose holdings come from the issuer's own file: what the fund's latest N-PORT says about each
+# position (identifiers and country of investment). Used only to fill a country the issuer file leaves out,
+# by matching positions within the same fund. Never shown as holdings.
+POS_HEADER = ["etf_key", "as_of", "accession", "holding_key", "name", "isin", "cusip", "sedol", "country", "weight"]
+POSITIONS = H / "sec_positions.csv.gz"
 
 try:
     import pycountry
@@ -47,10 +54,57 @@ def fund_rows(key, positions):
         else: merged[k] = dict(p, key=k)
     rows = sorted((h for h in merged.values() if h["weight"] > 0), key=lambda h: -h["weight"])
     kept = [h for h in rows if h["weight"] >= MIN_WEIGHT][:KEEP]
-    out = [[key, h["key"], h["name"][:80], "", round(h["weight"], 4), bond_sector(h.get("asset"), h.get("issuer")),
-            COUNTRY.get((h.get("country") or "").upper(), h.get("country") or "")[:40],
-            ASSET.get(h.get("asset") or "", h.get("asset") or "")[:24]] for h in kept]
+    out = []
+    for h in kept:
+        country = COUNTRY.get((h.get("country") or "").upper(), h.get("country") or "")[:40]
+        out.append([key, h["key"], h["name"][:80], "", round(h["weight"], 4), bond_sector(h.get("asset"), h.get("issuer")), country,
+                    ASSET.get(h.get("asset") or "", h.get("asset") or "")[:24], clean_id(h.get("isin"), "isin"), clean_id(h.get("cusip"), "cusip"),
+                    clean_id(h.get("sedol"), "sedol"), SOURCE if country else ""])
     return out, len(rows), round(sum(h["weight"] for h in kept), 2)
+
+
+def clean_id(v, kind):
+    """An identifier as N-PORT or an issuer writes it, or "" when it is a placeholder (N/A, zeros) or malformed."""
+    v = re.sub(r"[^A-Z0-9]", "", (v or "").upper())
+    if not v or set(v) <= {"0", "9"} or v in ("NA", "NONE"): return ""
+    if kind == "isin": return v if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", v) and isin_ok(v) else ""
+    if kind == "cusip": return v if len(v) == 9 else ""
+    if kind == "sedol": return v if len(v) == 7 else ""
+    return v
+
+
+def isin_ok(isin):
+    """The ISIN check digit (Luhn over letters expanded to numbers)."""
+    digits = "".join(str(int(c, 36)) for c in isin[:-1])
+    total = 0
+    for i, d in enumerate(reversed(digits)):
+        n = int(d) * (2 if i % 2 == 0 else 1)
+        total += n // 10 + n % 10
+    return (10 - total % 10) % 10 == int(isin[-1])
+
+
+def reference_rows(key, date, accession, positions):
+    """One fund's N-PORT positions as country references: identifiers, name and country, largest first."""
+    out = []
+    for p in sorted(positions, key=lambda p: -(p.get("weight") or 0)):
+        country = COUNTRY.get((p.get("country") or "").upper(), p.get("country") or "")
+        if not country or not p.get("name"): continue
+        out.append([key, date, accession, holding_key(p["name"]), p["name"][:80], clean_id(p.get("isin"), "isin"), clean_id(p.get("cusip"), "cusip"),
+                    clean_id(p.get("sedol"), "sedol"), country[:40], round(p.get("weight") or 0, 4)])
+    return out
+
+
+def read_positions():
+    """{etf_key: [rows]} from the country reference file."""
+    out = {}
+    if POSITIONS.exists():
+        for r in csv.reader(gzip.open(POSITIONS, "rt", encoding="utf-8")):
+            if r and r[0] != "etf_key": out.setdefault(r[0], []).append(r)
+    return out
+
+
+def write_positions(positions):
+    write_gz(POSITIONS, POS_HEADER, (r for key in sorted(positions) for r in positions[key]))
 
 
 def read_sec_files():
@@ -71,5 +125,6 @@ def write_gz(path, header, rows):
 
 
 def write_sec_files(summary, holdings):
-    write_gz(H / "sec_holdings.csv.gz", HOLD_HEADER, (r for key in sorted(holdings) if key in summary for r in sorted(holdings[key])))
+    pad = lambda r: list(r) + [""] * (len(HOLD_HEADER) - len(r)) if len(r) < len(HOLD_HEADER) else list(r)
+    write_gz(H / "sec_holdings.csv.gz", HOLD_HEADER, (pad(r) for key in sorted(holdings) if key in summary for r in sorted(holdings[key])))
     write_gz(H / "sec_summary.csv.gz", SUM_HEADER, ([summary[key].get(c, "") for c in SUM_HEADER] for key in sorted(summary) if holdings.get(key)))

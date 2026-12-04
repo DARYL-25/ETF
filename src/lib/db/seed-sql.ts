@@ -1,3 +1,5 @@
+import { exposureSql } from "./exposure-sql";
+import { qualitySql } from "./quality-sql";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -95,7 +97,7 @@ const q = (v: unknown): string => {
 
 /** Builds idempotent-free insert SQL for an empty database. Same SQL for local and Supabase. */
 /** Public data tables, in an order that is safe to empty together. User tables never reference them. */
-export const PUBLIC_DATA_TABLES = ["holding_snapshots", "fund_registrations", "account_eligibility", "universe_exposures", "universe_monthly_returns", "holdings", "holdings_summary", "universe_prices", "universe_details", "universe_etfs", "fund_top_holdings", "fund_prices", "fund_exposures", "metric_observations", "share_class_fees", "listings", "share_classes", "fund_categories", "fund_index_relationships", "funds", "categories", "indices", "exchanges", "issuers", "fx_rates", "data_sources"];
+export const PUBLIC_DATA_TABLES = ["data_quality_flags", "holdings_exposure", "holding_snapshots", "fund_registrations", "account_eligibility", "universe_exposures", "universe_monthly_returns", "holdings", "holdings_summary", "universe_prices", "universe_details", "universe_etfs", "fund_top_holdings", "fund_prices", "fund_exposures", "metric_observations", "share_class_fees", "listings", "share_classes", "fund_categories", "fund_index_relationships", "funds", "categories", "indices", "exchanges", "issuers", "fx_rates", "data_sources"];
 
 /** The seed as separate statements, wrapped in begin and commit. */
 export function buildSeedStatements(root: string): string[] {
@@ -458,27 +460,26 @@ export function buildSeedStatements(root: string): string[] {
     for (let i = 0; i < summaries.length; i += 500) {
       out.push(`insert into public.holdings_summary (etf_key, as_of, n_holdings, kept, covered_pct, source, source_url, published_at, retrieved_at, frequency, data_status, raw_sha256) select v.* from (values\n${summaries.slice(i, i + 500).join(",\n")}) as v(etf_key, as_of, n_holdings, kept, covered_pct, source, source_url, published_at, retrieved_at, frequency, data_status, raw_sha256) ${known};`);
     }
-    const lines = gunzipSync(readFileSync(holdingsPath)).toString("utf8").trim().split(/\r?\n/).slice(1);
+    // Holdings columns are read by name too: identifiers and the source of each country and sector came later.
+    const [holdHead, ...lines] = gunzipSync(readFileSync(holdingsPath)).toString("utf8").trim().split(/\r?\n/);
+    const hc = Object.fromEntries(parseLine(holdHead).map((h, i) => [h, i]));
+    const cell = (c: string[], name: string) => (hc[name] === undefined ? "" : c[hc[name]] ?? "");
     for (let i = 0; i < lines.length; i += 1000) {
       const values = lines.slice(i, i + 1000).map((line) => {
-        const [key, holding, name, ticker, weight, sector, country, assetClass] = parseLine(line);
-        return `(${q(current(key))}, ${q(holding)}, ${q(name)}, ${q(ticker || null)}, ${Number(weight)}, ${q(sector || null)}, ${q(country || null)}, ${q(assetClass || null)})`;
+        const c = parseLine(line);
+        const country = cell(c, "country");
+        return `(${q(current(cell(c, "etf_key")))}, ${q(cell(c, "holding_key"))}, ${q(cell(c, "name"))}, ${q(cell(c, "ticker") || null)}, ${Number(cell(c, "weight"))}, ${q(cell(c, "sector") || null)}, ${q(country || null)}, ${q(cell(c, "asset_class") || null)}, ${q(cell(c, "isin") || null)}, ${q(country ? cell(c, "country_source") || "issuer file" : null)}, ${q(cell(c, "sector_source") || null)})`;
       });
-      out.push(`insert into public.holdings select v.* from (values\n${values.join(",\n")}) as v(etf_key, holding_key, name, ticker, weight_pct, sector, country, asset_class) ${known};`);
+      out.push(`insert into public.holdings (etf_key, holding_key, name, ticker, weight_pct, sector, country, asset_class, isin, country_source, sector_source) select v.* from (values\n${values.join(",\n")}) as v(etf_key, holding_key, name, ticker, weight_pct, sector, country, asset_class, isin, country_source, sector_source) ${known};`);
     }
-    // State Street's US files carry no sector. Its eleven Select Sector funds split the S&P 500 by sector,
-    // so a company's sector is the sector fund that holds it. Companies outside those funds stay without one.
-    const sectorFunds: Record<string, string> = { XLK: "Information Technology", XLF: "Financials", XLV: "Health Care", XLY: "Consumer Discretionary", XLP: "Consumer Staples", XLE: "Energy", XLI: "Industrials", XLB: "Materials", XLU: "Utilities", XLRE: "Real Estate", XLC: "Communication Services" };
-    out.push(`update public.holdings h set sector = m.sector from (
-        select distinct on (x.holding_key) x.holding_key, f.sector from public.holdings x
-        join public.universe_etfs u on u.etf_key = x.etf_key
-        join (values ${Object.entries(sectorFunds).map(([t, name]) => `(${q(t)}, ${q(name)})`).join(", ")}) as f(ticker, sector) on f.ticker = u.ticker
-        where x.holding_key not like '|%' order by x.holding_key, x.weight_pct desc
-      ) m where m.holding_key = h.holding_key and (h.sector is null or h.sector in ('', '-'));`);
-    out.push(`update public.holdings set sector = null where sector in ('', '-');`);
-    out.push(`update public.holdings h set country = 'United States' from public.holdings x join public.universe_etfs u on u.etf_key = x.etf_key and u.ticker = 'SPY' where x.holding_key = h.holding_key and h.country is null;`);
+    // Sectors and countries come only from the source files and from classify.py/enrich.py, which match a company
+    // by identifier or within the same country. Matching names across all funds here mixed up different companies
+    // (APA Group in Australia took APA Corporation's country and sector), so it is no longer done.
+    out.push(`update public.holdings set sector = null, sector_source = null where sector in ('', '-');`);
   }
   }
+
+  out.push(...exposureSql());
 
   // Country and sector splits printed on factsheets.
   const expoPath = join(root, "data/holdings/factsheet_exposures.csv.gz");
@@ -519,6 +520,7 @@ export function buildSeedStatements(root: string): string[] {
     }
   }
 
+  out.push(...qualitySql());
   out.push("commit;");
   return out;
 }

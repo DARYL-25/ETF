@@ -103,3 +103,65 @@ class ReportJudgement(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Identifiers(unittest.TestCase):
+    def test_isin_check_digit(self):
+        from nport_common import clean_id, isin_ok
+        self.assertTrue(isin_ok("US0378331005"))
+        self.assertFalse(isin_ok("US0378331006"))
+        self.assertEqual(clean_id("nl0010273215", "isin"), "NL0010273215")
+        self.assertEqual(clean_id("US0378331006", "isin"), "")  # wrong check digit is dropped, not guessed
+        self.assertEqual(clean_id("000000000", "cusip"), "")    # N-PORT's placeholder for "none"
+        self.assertEqual(clean_id("B0YBKJ7", "sedol"), "B0YBKJ7")
+
+
+class CountryFromOwnFiling(unittest.TestCase):
+    """enrich.py: countries come from the same fund's own N-PORT report, never from look-alike names elsewhere."""
+    HEAD = ["etf_key", "holding_key", "name", "ticker", "weight", "sector", "country", "asset_class", "isin", "cusip", "sedol", "country_source", "sector_source"]
+
+    def write(self, path, header, rows):
+        import csv
+        buf = io.StringIO(); w = csv.writer(buf); w.writerow(header); w.writerows(rows)
+        Path(path).write_bytes(gzip.compress(buf.getvalue().encode()))
+
+    def read(self, path):
+        import csv
+        return list(csv.DictReader(io.StringIO(gzip.decompress(Path(path).read_bytes()).decode())))
+
+    def run_enrich(self, issuer_rows, sec_rows, positions):
+        import subprocess
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(f"{d}/data/holdings")
+            self.write(f"{d}/data/holdings/holdings.csv.gz", self.HEAD, issuer_rows)
+            self.write(f"{d}/data/holdings/sec_holdings.csv.gz", self.HEAD, sec_rows)
+            self.write(f"{d}/data/holdings/sec_positions.csv.gz",
+                       ["etf_key", "as_of", "accession", "holding_key", "name", "isin", "cusip", "sedol", "country", "weight"], positions)
+            subprocess.run([sys.executable, str(ROOT / "scripts/universe/enrich.py")], cwd=d, check=True, capture_output=True)
+            return self.read(f"{d}/data/holdings/holdings.csv.gz"), self.read(f"{d}/data/holdings/sec_holdings.csv.gz")
+
+    def test_fills_from_the_same_fund_and_keeps_apa_apart(self):
+        issuer = [["SPDW", "APA", "APA GROUP", "APA", "0.05", "", "", "", "", "", "", "", ""],
+                  ["SPDW", "ASML", "ASML HOLDING NV", "ASML", "1.5", "", "", "", "NL0010273215", "", "", "", ""],
+                  ["SPDW", "UNKNOWNCO", "UNKNOWN CO", "", "0.2", "", "", "", "", "", "", "", ""],
+                  ["SPY", "APA", "APA CORP", "APA", "0.02", "", "", "", "", "", "", "", ""]]
+        sec = [["XYZ", "APA", "APA CORP", "", "0.3", "", "United States", "Equity", "", "", "", "SEC N-PORT", ""]]
+        positions = [["SPDW", "2026-09-30", "acc1", "APA", "APA Group", "", "", "", "Australia", "0.05"],
+                     ["SPDW", "2026-09-30", "acc1", "ASMLHOLDING", "ASML Holding N.V.", "NL0010273215", "", "", "Netherlands", "1.5"],
+                     ["SPY", "2026-09-30", "acc2", "APA", "APA Corp", "", "", "", "United States", "0.02"]]
+        hold, _ = self.run_enrich(issuer, sec, positions)
+        by = {(r["etf_key"], r["name"]): r for r in hold}
+        self.assertEqual(by[("SPDW", "APA GROUP")]["country"], "Australia")
+        self.assertEqual(by[("SPDW", "ASML HOLDING NV")]["country"], "Netherlands")  # matched by ISIN despite another name
+        self.assertTrue(by[("SPDW", "ASML HOLDING NV")]["country_source"].startswith("SEC N-PORT"))
+        self.assertEqual(by[("SPDW", "UNKNOWN CO")]["country"], "")                 # no match: left empty, never guessed
+        self.assertEqual(by[("SPY", "APA CORP")]["country"], "United States")
+        self.assertNotEqual(by[("SPDW", "APA GROUP")]["holding_key"], by[("SPY", "APA CORP")]["holding_key"])  # two companies, two keys
+
+    def test_one_company_in_two_countries_stays_one_security(self):
+        issuer = [["A", "LINDE", "Linde plc", "", "1", "", "Ireland", "", "", "", "", "", ""]]
+        sec = [["B", "LINDE", "LINDE PLC", "", "1", "", "United States", "Equity", "", "", "", "SEC N-PORT", ""],
+               ["C", "LINDE", "LINDE PLC", "", "1", "", "United States", "Equity", "", "", "", "SEC N-PORT", ""]]
+        hold, s = self.run_enrich(issuer, sec, [])
+        self.assertEqual(hold[0]["holding_key"], "LINDE")
+        self.assertEqual({r["holding_key"] for r in s}, {"LINDE"})

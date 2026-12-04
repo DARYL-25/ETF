@@ -19,16 +19,15 @@ export async function resolveIdentifiers(ids: string[]): Promise<Record<string, 
   return out;
 }
 
-const TECH = "(sector ~* '(tech|software|semiconductor|computer)')";
-
-/** Each fund's own technology and United States shares, over the lines of its holdings file that carry a sector or a country. */
+/**
+ * Each fund's technology and United States shares of its invested holdings, precomputed when the data is loaded.
+ * Null where the holdings file labels less than 80% of the fund, so no assessment rests on a partial picture.
+ */
 export async function fundExposures(funds: { key: string; name: string }[]): Promise<FundExposure[]> {
   if (!funds.length) return [];
   const rows = await query<{ etf_key: string; tech: number | null; us: number | null }>(
-    `select etf_key,
-       case when sum(weight_pct) filter (where sector is not null and sector <> '') > 0 then 100 * sum(weight_pct) filter (where ${TECH}) / sum(weight_pct) filter (where sector is not null and sector <> '') end as tech,
-       case when sum(weight_pct) filter (where country is not null and country <> '') > 0 then 100 * sum(weight_pct) filter (where country = 'United States') / sum(weight_pct) filter (where country is not null and country <> '') end as us
-     from public.holdings where etf_key = any($1::text[]) group by etf_key`, [funds.map((f) => f.key)]);
+    "select etf_key, tech_pct::float as tech, us_pct::float as us from public.holdings_summary where etf_key = any($1::text[])",
+    [funds.map((f) => f.key)]).catch(() => []);
   return funds.map((f) => { const r = rows.find((x) => x.etf_key === f.key); return { key: f.key, name: f.name, tech_pct: r?.tech ?? null, us_pct: r?.us ?? null }; });
 }
 

@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from provenance import PROV_FIELDS, RETRIEVED_AT, RawStore, append_snapshots, status_for
+from nport_common import HOLD_HEADER, clean_id
 
 UA = {"User-Agent": "etf-intelligence-universe/1.0 (+https://github.com/DARYL-25/ETF)"}
 U, H = Path("data/universe"), Path("data/holdings")
@@ -59,7 +60,12 @@ def store(key, as_of, rows, source, url):
     for r in kept:
         k = holding_key(r.get("isin", ""), r.get("ticker", ""), r["name"])
         if k in merged: merged[k]["weight"] += r["weight"]
-        else: merged[k] = {"etf_key": key, "holding_key": k, "name": r["name"][:80], "ticker": (r.get("ticker") or "")[:16], "weight": r["weight"], "sector": r.get("sector", "")[:40], "country": r.get("country", "")[:40], "asset_class": r.get("asset_class", "")[:24]}
+        else:
+            country = (r.get("country") or "").strip()[:40]
+            if country in ("-", "--", "N/A", "Other", "Unassigned"): country = ""
+            merged[k] = {"etf_key": key, "holding_key": k, "name": r["name"][:80], "ticker": (r.get("ticker") or "")[:16], "weight": r["weight"], "sector": r.get("sector", "")[:40],
+                         "country": country, "asset_class": r.get("asset_class", "")[:24], "isin": clean_id(r.get("isin"), "isin"), "cusip": clean_id(r.get("cusip"), "cusip"),
+                         "sedol": clean_id(r.get("sedol"), "sedol"), "country_source": source if country else ""}
     holdings[key] = [{**m, "weight": round(m["weight"], 4)} for m in merged.values()]
     freq = FREQUENCY.get(source, "daily")
     summary[key] = {"etf_key": key, "as_of": as_of, "n_holdings": len(rows), "kept": len(merged), "covered_pct": round(sum(m["weight"] for m in merged.values()), 2), "source": source, "source_url": url,
@@ -144,7 +150,8 @@ def ssga_us():
             rows = []
             for r in table[head + 1:]:
                 if len(r) <= col["Weight"] or not r[col["Name"]] or num(r[col["Weight"]]) is None: continue
-                rows.append({"name": r[col["Name"]], "ticker": r[col["Ticker"]] if "Ticker" in col else "", "isin": r[col["ISIN"]] if "ISIN" in col else "", "weight": num(r[col["Weight"]]), "sector": r[col["Sector"]] if "Sector" in col else "", "country": "", "asset_class": ""})
+                rows.append({"name": r[col["Name"]], "ticker": r[col["Ticker"]] if "Ticker" in col else "", "isin": r[col["ISIN"]] if "ISIN" in col else "",
+                             "cusip": r[col["Identifier"]] if "Identifier" in col else "", "sedol": r[col["SEDOL"]] if "SEDOL" in col else "", "weight": num(r[col["Weight"]]), "sector": r[col["Sector"]] if "Sector" in col else "", "country": "", "asset_class": ""})
             if store(u["etf_key"], as_of, rows, "State Street", "https://www.ssga.com" + f.get("fundUri", "")): ok += 1
             else: failed += 1
         except Exception as e:
@@ -202,7 +209,9 @@ def csv_fund(key, text, source, url, name_col, weight_col, ticker_col, date_col,
         w = num(r.get(weight_col, ""))
         if not r.get(name_col) or w is None: continue
         as_of = as_of or parse_date(r.get(date_col, "").split(" ")[0])
-        rows.append({"name": r[name_col], "ticker": r.get(ticker_col, ""), "isin": "", "weight": w * scale, "sector": "", "country": "", "asset_class": ""})
+        ids = {k.lower(): v for k, v in r.items()}
+        rows.append({"name": r[name_col], "ticker": r.get(ticker_col, ""), "isin": ids.get("isin", ""), "cusip": ids.get("cusip") or ids.get("security identifier") or "",
+                     "sedol": ids.get("sedol", ""), "weight": w * scale, "sector": "", "country": "", "asset_class": ""})
     return store(key, as_of, rows, source, url)
 
 ARK_FILES = {"ARKK": "ARK_INNOVATION_ETF_ARKK", "ARKQ": "ARK_AUTONOMOUS_TECH._&_ROBOTICS_ETF_ARKQ", "ARKW": "ARK_NEXT_GENERATION_INTERNET_ETF_ARKW", "ARKG": "ARK_GENOMIC_REVOLUTION_ETF_ARKG",
@@ -361,7 +370,7 @@ if True:
                 if k in holdings: summary[k] = old_s[k]
     if summary:
         with gzip.open(hp, "wt", newline="", encoding="utf-8", compresslevel=9) as fh:
-            w = csv.DictWriter(fh, ["etf_key", "holding_key", "name", "ticker", "weight", "sector", "country", "asset_class"]); w.writeheader()
+            w = csv.DictWriter(fh, HOLD_HEADER, restval="", extrasaction="ignore"); w.writeheader()
             for k in sorted(holdings): w.writerows(holdings[k])
         with gzip.open(sp, "wt", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, ["etf_key", "as_of", "n_holdings", "kept", "covered_pct", "source", "source_url", *PROV_FIELDS], restval="", extrasaction="ignore"); w.writeheader(); w.writerows(summary[k] for k in sorted(summary))

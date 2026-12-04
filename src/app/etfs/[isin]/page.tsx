@@ -5,7 +5,7 @@ import { SectionNav } from "@/components/section-nav";
 import { ExposurePanel } from "@/components/exposure-panel";
 import { QuadrantChart } from "@/components/quadrant-chart";
 import { indexQuadrant, quadrantOf, themeQuadrant } from "@/lib/etfs/quadrants";
-import { currencies as currencyMix, normalise } from "@/lib/geo/exposure";
+import { complete, currencies as currencyMix } from "@/lib/geo/exposure";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,7 +18,7 @@ import { PriceChart } from "@/components/price-chart";
 import { getBondMetrics, getDailyPoints, getEtf, getExposures, getFeePoints, getListings, getPriceSeries, getSimilarEtfs, getFigureSources, getTopHoldings, type EtfRow } from "@/lib/etfs/queries";
 import { getLens } from "@/lib/lens-server";
 import { CostCalculator } from "@/components/cost-calculator";
-import { getBreakdown, getFactsheetExposure, getHoldingsSummary, getTopHoldingsFull } from "@/lib/etfs/holdings";
+import { MIN_COVERAGE_PCT, getBreakdown, getFactsheetExposure, getHoldingsSummary, getQualityFlags, getTopHoldingsFull } from "@/lib/etfs/holdings";
 import { TAX_CHECKED_ON, taxCountry, taxNotes } from "@/lib/tax/content";
 import { envelopeFit } from "@/lib/tax/envelopes";
 import { peerFacts } from "@/lib/etfs/peers";
@@ -199,20 +199,52 @@ export default async function EtfPage({ params }: Props) {
   const assessment = assessEtf(row, peers, { country: lensNow?.code ?? null, usSharePct: usShare });
   const replication = row.asset_class === "equity" || !row.asset_class ? replicationAdvice({ usSharePct: usShare ?? (row.index_slug === "sp-500" || row.index_slug === "nasdaq-100" ? 100 : null), european: isEuropeanIndex(row), account: null, yieldPct: row.trailing_yield_pct ?? DEFAULT_YIELD.equity }) : null;
   const full = await getHoldingsSummary(row.etf_key ?? key);
-  const [fullTop, fullSectors, fullCountries] = full ? await Promise.all([getTopHoldingsFull(full.etf_key, 64), getBreakdown(full.etf_key, "sector"), getBreakdown(full.etf_key, "country")]) : [[], [], []];
+  const [fullTop, fullSectors, fullCountries, flags] = full
+    ? await Promise.all([getTopHoldingsFull(full.etf_key, 64), getBreakdown(full.etf_key, "sector"), getBreakdown(full.etf_key, "country"), getQualityFlags(full.etf_key)])
+    : [[], [], [], await getQualityFlags(row.etf_key ?? key)];
   const sectors = exposures.filter((x) => x.dimension === "sector");
   const countries = exposures.filter((x) => x.dimension === "country");
   // A factsheet's printed country and sector split beats one rebuilt from its top ten holdings.
   const partial = !full || full.covered_pct < 60;
   const [sheetCountries, sheetSectors] = partial ? await Promise.all([getFactsheetExposure(row.etf_key ?? key, "country"), getFactsheetExposure(row.etf_key ?? key, "sector")]) : [[], []];
-  const pick = (sheet: { label: string; weight_pct: number }[], fromHoldings: { label: string; weight_pct: number }[], researched: { label: string; weight_pct: number }[]) =>
-    (sheet.length ? sheet : full ? fromHoldings : researched).map((x) => ({ label: x.label, weight_pct: x.weight_pct }));
-  const exposureCountries = pick(sheetCountries, fullCountries, countries);
-  const exposureSectors = pick(sheetSectors, fullSectors, sectors);
+  // Which split to show, in order: the issuer's printed split (for funds whose holdings file is partial), the split
+  // of the full holdings file when it labels enough of the fund, then the researched split. None is ever rescaled
+  // over its labelled part: what a source leaves out shows as "Other" or "Not classified".
+  const countryCoverage = full?.country_coverage_pct ?? null, sectorCoverage = full?.sector_coverage_pct ?? null;
+  const fromHoldings = (rows: { label: string; weight_pct: number }[], coverage: number | null) => (coverage !== null && coverage >= MIN_COVERAGE_PCT ? rows : []);
+  const pick = (sheet: { label: string; weight_pct: number }[], holdings: { label: string; weight_pct: number }[], researchedRows: { label: string; weight_pct: number }[]) =>
+    sheet.length ? { rows: complete(sheet), from: "sheet" as const } : holdings.length ? { rows: holdings, from: "holdings" as const } : { rows: complete(researchedRows), from: "researched" as const };
+  const countryPick = pick(sheetCountries, fromHoldings(fullCountries, countryCoverage), countries);
+  const sectorPick = pick(sheetSectors, fromHoldings(fullSectors, sectorCoverage), sectors);
+  const exposureCountries = countryPick.rows, exposureSectors = sectorPick.rows;
+  const exposureNotes: string[] = [];
+  // A split held back by a data check says so, rather than vanishing.
+  const blocked = (field: string) => flags.find((f) => f.severity === "block" && f.field === field);
+  const heldBack = (field: "country" | "sector") => {
+    const f = blocked(field);
+    if (!f) return;
+    exposureNotes.push(f.check_id.startsWith("synthetic")
+      ? t("The country and sector split is not shown: most of this fund's holdings are Treasury bills held against derivatives, so they do not show where it is invested.")
+      : field === "country" ? t("The country split is not shown: it failed a consistency check against what the fund invests in, so we are checking the source.")
+      : t("The sector split is not shown: it failed a consistency check, so we are checking the source."));
+  };
+  heldBack("country");
+  if (!blocked("country")?.check_id.startsWith("synthetic")) heldBack("sector");
+  if (full && countryPick.from !== "holdings" && countryCoverage !== null && countryCoverage < MIN_COVERAGE_PCT) {
+    exposureNotes.push(t("No country split from the holdings file: it states a country for only {pct}% of the fund.", { pct: countryCoverage.toFixed(0) }));
+  }
+  if (full && sectorPick.from !== "holdings" && sectorCoverage !== null && sectorCoverage < MIN_COVERAGE_PCT) {
+    exposureNotes.push(t("No sector split from the holdings file: it states a sector for only {pct}% of the fund.", { pct: sectorCoverage.toFixed(0) }));
+  }
+  const usedHoldings = countryPick.from === "holdings" || sectorPick.from === "holdings";
+  const usedSheet = countryPick.from === "sheet" || sectorPick.from === "sheet";
   const exposureData = exposureCountries.length || exposureSectors.length > 1 ? {
-    countries: normalise(exposureCountries), sectors: normalise(exposureSectors), currencies: currencyMix(exposureCountries),
-    note: full ? t("From the {n} largest holdings in the issuer's file, {pct}% of the fund, rescaled to 100%. Currencies are those the shares are priced in.", { n: full.kept, pct: full.covered_pct.toFixed(0) }) : t("From the issuer's published breakdown, largest lines only, rescaled to 100%."),
-  } : null;
+    countries: exposureCountries, sectors: exposureSectors, currencies: currencyMix(exposureCountries),
+    note: usedHoldings && full
+      ? t("Shares of the fund's invested holdings, from the {n} largest lines of the issuer's file ({pct}% of the fund). Holdings whose source states no country or sector show as Not classified. Currencies are those the shares are priced in.", { n: full.kept, pct: full.covered_pct.toFixed(0) })
+      : usedSheet ? t("As printed in the issuer's published breakdown. What it does not list shows as Other.") : t("From the researched fund data. What it does not list shows as Other."),
+    notes: exposureNotes,
+  } : exposureNotes.length ? { countries: [], sectors: [], currencies: [], notes: exposureNotes } : null;
   const theme = row.category_slugs.find((c) => themeBySlug(c)?.kind === "theme") ?? row.category_slugs.find((c) => themeBySlug(c));
   const quadrant = row.index_slug ? await indexQuadrant(row.index_slug) : theme ? await themeQuadrant(theme) : null;
   const where = quadrant ? quadrantOf(quadrant, key) : null;
@@ -402,8 +434,8 @@ export default async function EtfPage({ params }: Props) {
               <p className="mb-4 max-w-[72ch] text-muted">{full.source === "SEC N-PORT" && full.as_of ? t("{n} holdings on {date}, from the fund's latest Form N-PORT report to the SEC. US funds make each quarter's report public about 60 days after it ends, and we add it the day it appears.", { n: full.n_holdings.toLocaleString(t.lang === "fr" ? "fr-FR" : "en-GB"), date: formatDate(full.as_of, t.lang) }) : full.as_of ? t("{n} holdings on {date}, from {source}'s holdings file.", { n: full.n_holdings.toLocaleString(t.lang === "fr" ? "fr-FR" : "en-GB"), date: formatDate(full.as_of, t.lang), source: full.source }) : t("{n} holdings, from {source}'s holdings file.", { n: full.n_holdings.toLocaleString(t.lang === "fr" ? "fr-FR" : "en-GB"), source: full.source })}{full.kept < full.n_holdings ? t(" We keep the largest {n}, which make up {pct}% of the fund.", { n: full.kept, pct: full.covered_pct.toFixed(1) }) : ""}</p>
               {full.data_status ? (
                 <p className="-mt-2 mb-4 text-[0.85rem]">
-                  <span className={`mr-2 inline-block rounded-full px-2 py-0.5 font-semibold ${full.data_status === "official_daily" ? "bg-(--sunken) text-(--up)" : "bg-(--warn-bg) text-(--saffron)"}`}>{full.data_status === "official_daily" ? t("Official · daily") : t("Official · delayed")}</span>
-                  <span className="text-muted">{full.data_status === "official_delayed" && full.as_of && full.published_at ? t("Positions on {date}, published {published} ({n} days later).", { date: formatDate(full.as_of, t.lang), published: formatDate(full.published_at.slice(0, 10), t.lang), n: Math.round((Date.parse(full.published_at.slice(0, 10)) - Date.parse(full.as_of)) / 86_400_000) }) : full.data_status === "official_delayed" ? t("An official disclosure published with a lag: check the date above.") : t("From a file the source publishes each business day.")}{full.retrieved_at ? ` ${t("Retrieved {date}.", { date: formatDate(full.retrieved_at.slice(0, 10), t.lang) })}` : ""}</span>
+                  <span className={`mr-2 inline-block rounded-full px-2 py-0.5 font-semibold ${full.data_status === "official_daily" ? "bg-(--sunken) text-(--up)" : "bg-(--warn-bg) text-(--saffron)"}`}>{full.source === "Shanghai Stock Exchange" ? t("Official basket · weights computed") : full.data_status === "official_daily" ? t("Official · daily") : t("Official · delayed")}</span>
+                  <span className="text-muted">{full.source === "Shanghai Stock Exchange" ? t("The exchange publishes each creation unit's shares and quantities; we compute each weight from the previous close, so weights are approximate and may not add up to exactly 100%.") : full.data_status === "official_delayed" && full.as_of && full.published_at ? t("Positions on {date}, published {published} ({n} days later).", { date: formatDate(full.as_of, t.lang), published: formatDate(full.published_at.slice(0, 10), t.lang), n: Math.round((Date.parse(full.published_at.slice(0, 10)) - Date.parse(full.as_of)) / 86_400_000) }) : full.data_status === "official_delayed" ? t("An official disclosure published with a lag: check the date above.") : t("From a file the source publishes each business day.")}{full.retrieved_at ? ` ${t("Retrieved {date}.", { date: formatDate(full.retrieved_at.slice(0, 10), t.lang) })}` : ""}</span>
                 </p>
               ) : null}
               <Mosaic items={fullTop} label={t("Largest holdings of {name}", { name: row.name })} restLabel={(pct) => t("{n} more holdings, {pct}%", { n: Math.max(0, full.n_holdings - fullTop.length).toLocaleString(t.lang === "fr" ? "fr-FR" : "en-GB"), pct })} />

@@ -67,7 +67,7 @@ function Bars({ rows, labelOf }: { rows: Slice[]; labelOf?: (l: string) => strin
   );
 }
 
-export type ExposureData = { countries: Slice[]; sectors: Slice[]; currencies: Slice[]; providers?: Slice[]; providerCountries?: Slice[]; domiciles?: Slice[]; note?: string };
+export type ExposureData = { countries: Slice[]; sectors: Slice[]; currencies: Slice[]; providers?: Slice[]; providerCountries?: Slice[]; domiciles?: Slice[]; note?: string; notes?: string[] };
 
 /** Map first, then the same money cut by currency, sector and, for a portfolio, by provider. */
 export function ExposurePanel({ data, title }: { data: ExposureData; title?: string }) {
@@ -76,14 +76,14 @@ export function ExposurePanel({ data, title }: { data: ExposureData; title?: str
     ["map", t("Map"), data.countries.length > 0],
     ["countries", t("Countries"), data.countries.length > 0],
     ["currencies", t("Currencies"), data.currencies.length > 0],
-    ["sectors", t("Sectors"), data.sectors.length > 1],
+    ["sectors", t("Sectors"), data.sectors.length > 1 || (data.sectors.length === 1 && data.sectors[0].label !== "Not classified")],
     ["providers", t("Providers"), (data.providers?.length ?? 0) > 0],
     ["providerCountries", t("Provider countries"), (data.providerCountries?.length ?? 0) > 0],
     ["domiciles", t("Fund domiciles"), (data.domiciles?.length ?? 0) > 0],
   ] as [string, string, boolean][]).filter(([, , on]) => on);
   const [tab, setTab] = useState(tabs[0]?.[0] ?? "map");
-  if (!tabs.length) return null;
-  const country = (l: string) => localCountry(l, t.lang);
+  if (!tabs.length) return data.notes?.length ? <div className="flex flex-col gap-1">{data.notes.map((n) => <p key={n} className="text-[0.9rem] text-muted">{n}</p>)}</div> : null;
+  const country = (l: string) => (l === "Other" || l === "Not classified" ? t(l) : localCountry(l, t.lang));
   return (
     <div className="flex flex-col gap-4">
       {title ? <h3 className="text-[1.1rem]">{title}</h3> : null}
@@ -93,17 +93,18 @@ export function ExposurePanel({ data, title }: { data: ExposureData; title?: str
       <div role="tabpanel">
         {tab === "map" ? (
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_14rem] lg:items-center">
-            <WorldMap rows={data.countries} label={t("Countries this money is invested in")} />
+            <WorldMap rows={data.countries.filter((r) => r.label !== "Other" && r.label !== "Not classified")} label={t("Countries this money is invested in")} />
             <Bars rows={data.countries.slice(0, 8)} labelOf={country} />
           </div>
         ) : tab === "countries" ? <Bars rows={data.countries} labelOf={country} />
-          : tab === "currencies" ? <Bars rows={data.currencies} labelOf={(l) => (l === "Other" ? t("Other") : l)} />
+          : tab === "currencies" ? <Bars rows={data.currencies} labelOf={(l) => (l === "Other" || l === "Not classified" ? t(l) : l)} />
           : tab === "sectors" ? <Bars rows={data.sectors} labelOf={(l) => t(l)} />
           : tab === "providers" ? <Bars rows={data.providers!} labelOf={(l) => (l === "Other" ? t("Other") : l)} />
           : tab === "providerCountries" ? <><Bars rows={data.providerCountries!} labelOf={(l) => (l === "Other" ? t("Other") : country(l))} /><p className="mt-2 text-[0.82rem] text-muted">{t("Where the companies behind your funds are based. Your money is held by the fund and its custodian, not by the provider, but a provider's country decides which regulator watches it.")}</p></>
           : <><Bars rows={data.domiciles!} labelOf={(l) => (l === "Other" ? t("Other") : country(l))} /><p className="mt-2 text-[0.82rem] text-muted">{t("The country a fund is legally set up in decides how foreign dividends are taxed before they reach the fund, and how your own country taxes it.")}</p></>}
       </div>
       {data.note ? <p className="text-[0.82rem] text-muted">{data.note}</p> : null}
+      {data.notes?.map((n) => <p key={n} className="text-[0.82rem] text-muted">{n}</p>)}
     </div>
   );
 }

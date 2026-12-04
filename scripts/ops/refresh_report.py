@@ -180,7 +180,9 @@ FIX = {
     "Forbidden": "The source refused our requests (HTTP 403). It may block cloud servers or need a different day; it is retried on the next run.",
     "Connection reset": "The source dropped the connection. Usually temporary; retried on the next run.",
     "timed out": "The source did not answer in time. Usually temporary.",
-    "connection to database not available": "Supabase refused the connection for a moment. The sync now retries five times.",
+    "ECIRCUITBREAKER": "The database is not responding and Supabase's connection pooler has stopped trying. If this repeats, restart the database in Supabase (Project Settings, General, Restart project): the website is down too.",
+    "connection to database not available": "The database did not answer. If this happens two runs in a row, restart it in Supabase (Project Settings, General, Restart project): the website is likely down too.",
+    "lock timeout": "The database was busy serving the website, so the load stopped rather than make visitors wait. It runs again with the next job.",
     "KeyError": "A file changed shape or a column is missing: the script needs a fix.",
     "404": "The file or page was not found at its address: the source moved it or the fund closed.",
 }
@@ -199,12 +201,32 @@ def fmt_day(iso):
     return f"{d:%a %d %b}" if d else "—"
 
 
-def render(jobs, sources):
+def site_health():
+    """Whether the website answers and can read its database, when SITE_URL is set (a repository variable)."""
+    site = (os.environ.get("SITE_URL") or "").rstrip("/")
+    if not site or os.environ.get("REPORT_OFFLINE"): return None
+    out = {"site": site}
+    for name, path in (("home", "/"), ("database", "/api/v1/health")):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(site + path, headers={"User-Agent": "etf-refresh-report"}), timeout=60) as r:
+                out[name] = r.status
+        except urllib.error.HTTPError as e: out[name] = e.code
+        except Exception as e: out[name] = f"{type(e).__name__}"
+    out["ok"] = out.get("home") == 200 and out.get("database") == 200
+    return out
+
+
+def render(jobs, sources, site=None):
     problems = [j for j in jobs if j.get("result") not in ("success", "skipped", "never ran", "running") or j.get("overdue") or j.get("soft_failures")]
     bad_src = [s for s in sources if s["status"] in ("failed", "stale", "partial", "unknown")]
     title = f"Data refresh report, {NOW:%d %b %Y %H:%M} UTC"
     head = "All jobs and sources refreshed as expected." if not problems and not bad_src else f"{len(problems)} job(s) and {len(bad_src)} source(s) need attention."
+    if site and not site["ok"]: head = "THE WEBSITE IS DOWN. " + head
     L = [f"## {title}", "", f"**{head}**", ""]
+    if site:
+        L += [f"Website: {'up' if site['ok'] else 'DOWN'} (home page HTTP {site.get('home')}, database check HTTP {site.get('database')}).", ""]
+        if not site["ok"] and site.get("database") != 200:
+            L += ["- The site cannot read its database. Restart it in Supabase: Project Settings, General, Restart project.", ""]
     if problems or bad_src:
         L += ["### Needs attention", ""]
         for j in problems:
@@ -230,6 +252,30 @@ def render(jobs, sources):
     for s in sources:
         if s["status"] == "blocked": continue
         L.append(f"| {s['source']} | {fmt_day(s.get('refreshed'))} | {s['status']} | {(s.get('detail') or '').replace('|', '/')} |")
+    q = OUT / "quality.json"
+    if q.exists():
+        try: qd = json.loads(q.read_text())
+        except ValueError: qd = None
+        if qd:
+            names = {"fee_implausible": "Fee not plausible (units error at source), not shown", "fee_high": "Fee unusually high, check",
+                     "synthetic": "Holdings are mostly Treasury bills held against derivatives, split not shown",
+                     "ex_us_has_us": "Ex-US fund showing US companies", "us_index_not_us": "US index fund with few US companies",
+                     "emerging_has_us": "Emerging markets fund showing US companies", "europe_has_us": "European fund showing US companies",
+                     "single_country": "Single-country fund mostly elsewhere", "printed_split_over_100": "Printed split misread (over 100%)"}
+            def label(cid):
+                return next((v for k, v in names.items() if cid.startswith(k)), cid)
+            cov = qd.get("coverage") or {}
+            L += ["", "### Data checks", "", f"Funds with holdings: {cov.get('funds', '?')}; country split shown for {cov.get('country_ok', '?')}, "
+                  f"sector split for {cov.get('sector_ok', '?')} (the rest state a country or sector for less than half the fund).", "",
+                  "| Check | Action | Funds |", "|---|---|---|"]
+            merged = {}
+            for c in qd.get("counts", []):
+                if c["check_id"].startswith("synthetic_sector"): continue  # the same funds as synthetic_country
+                k = (label(c["check_id"]), "held back" if c["severity"] == "block" else "warning")
+                merged[k] = merged.get(k, 0) + c["n"]
+            for (lab, sev), n in merged.items(): L.append(f"| {lab} | {sev} | {n} |")
+            ex = [e for e in qd.get("examples", []) if e["severity"] == "block"][:10] + [e for e in qd.get("examples", []) if e["severity"] == "warn"][:5]
+            if ex: L += [""] + [f"- {e.get('name') or e['etf_key']}: {e['detail']}" for e in ex]
     blocked = [s for s in sources if s["status"] == "blocked"]
     if blocked:
         L += ["", "### Not collected (by design)", ""] + [f"- {s['source']}: {s['reason']}" for s in blocked]
@@ -267,16 +313,17 @@ def main():
         workflows = [w for w in workflows if w["name"] == os.environ["FAILED_WORKFLOW"]] or workflows
     jobs = latest_runs(workflows) if TOKEN or os.environ.get("REPORT_OFFLINE") != "1" else []
     sources = [] if os.environ.get("FAILED_WORKFLOW") else check_sources(cfg)
-    title, body, problems, bad = render(jobs, sources)
+    site = site_health()
+    title, body, problems, bad = render(jobs, sources, site)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "latest.md").write_text(body + "\n")
-    (OUT / "latest.json").write_text(json.dumps({"checked_at": NOW.isoformat(), "jobs": jobs, "sources": sources}, indent=1, default=str))
+    (OUT / "latest.json").write_text(json.dumps({"checked_at": NOW.isoformat(), "site": site, "jobs": jobs, "sources": sources}, indent=1, default=str))
     run_url = f"https://github.com/{REPO}/actions/runs/{os.environ['GITHUB_RUN_ID']}" if os.environ.get("GITHUB_RUN_ID") else ""
     if not os.environ.get("FAILED_WORKFLOW"): append_log(jobs, sources, run_url)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh: fh.write(body + "\n")
     if TOKEN and os.environ.get("REPORT_POST", "1") == "1":
-        n = post(title, body, bool(problems or bad))
+        n = post(title, body, bool(problems or bad or (site and not site["ok"])))
         print(f"Posted to issue #{n}")
     print(body)
 

@@ -19,13 +19,25 @@ const merge = (rows: Slice[]) => {
   return [...m.entries()].map(([label, weight_pct]) => ({ label, weight_pct })).sort((a, b) => b.weight_pct - a.weight_pct);
 };
 
+/**
+ * A split as printed by an issuer, made to add up to 100 without inflating any line: what the list leaves out
+ * becomes "Other". A list that adds up to a little over 100 (rounding) is scaled down; one far over is not a split.
+ */
+export const complete = (rows: Slice[]): Slice[] => {
+  const merged = merge(rows);
+  const total = merged.reduce((s, r) => s + r.weight_pct, 0);
+  if (!total || total > 110) return [];
+  if (total > 100) return merged.map((r) => ({ ...r, weight_pct: (r.weight_pct / total) * 100 }));
+  return total < 99.5 ? [...merged.filter((r) => r.label !== "Other"), { label: "Other", weight_pct: 100 - total + (merged.find((r) => r.label === "Other")?.weight_pct ?? 0) }] : merged;
+};
+
 /** Shares rescaled to 100 over what is known, so a partly covered breakdown still reads as a whole. */
 export const normalise = (rows: Slice[]) => {
   const total = rows.reduce((s, r) => s + r.weight_pct, 0);
   return total ? merge(rows).map((r) => ({ ...r, weight_pct: (r.weight_pct / total) * 100 })) : [];
 };
 
-export const currencies = (countries: Slice[]) => normalise(countries.map((c) => ({ label: CURRENCY_OF[c.label] ?? CURRENCY_OF[mapName(c.label)] ?? "Other", weight_pct: c.weight_pct })));
+export const currencies = (countries: Slice[]) => normalise(countries.map((c) => ({ label: c.label === "Not classified" ? "Not classified" : CURRENCY_OF[c.label] ?? CURRENCY_OF[mapName(c.label)] ?? "Other", weight_pct: c.weight_pct })));
 
 /** By fund provider, by the provider's home country, and by the fund's own domicile, from each fund's weight. */
 export function providerViews(funds: { name: string; issuer?: string | null; domicile: string | null; weight_pct: number }[]) {

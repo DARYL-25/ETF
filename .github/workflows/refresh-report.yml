@@ -30,10 +30,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Read what the data checks found at the last load
+        continue-on-error: true
+        env:
+          SYNC_DATABASE_URL: ${{ secrets.SYNC_DATABASE_URL }}
+        run: |
+          if [ -n "$SYNC_DATABASE_URL" ]; then npm ci --no-audit --no-fund && npx tsx scripts/ops/quality-summary.ts; else echo "No SYNC_DATABASE_URL secret, skipped."; fi
       - name: Write and post the report
         env:
           GITHUB_TOKEN: ${{ github.token }}
           FAILED_WORKFLOW: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name || '' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://etf-intelligence.com' }}
         run: python3 scripts/ops/refresh_report.py
       - name: Keep the report and the run log
         if: github.event_name != 'workflow_run'
@@ -50,4 +57,4 @@ jobs:
         env:
           SYNC_DATABASE_URL: ${{ secrets.SYNC_DATABASE_URL }}
         run: |
-          if [ -n "$SYNC_DATABASE_URL" ]; then npm ci --no-audit --no-fund && npx tsx scripts/ops/log-runs.ts; else echo "No SYNC_DATABASE_URL secret, skipped."; fi
+          if [ -n "$SYNC_DATABASE_URL" ]; then [ -d node_modules ] || npm ci --no-audit --no-fund; npx tsx scripts/ops/log-runs.ts; else echo "No SYNC_DATABASE_URL secret, skipped."; fi

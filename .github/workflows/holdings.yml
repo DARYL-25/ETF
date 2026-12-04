@@ -27,6 +27,8 @@ jobs:
       - run: python3 scripts/universe/holdings.py
         env:
           HOLDINGS_ONLY: ${{ github.event.schedule == '17 2 * * 3' && 'shanghai' || '' }}
+      - name: Fill countries from each fund's own SEC filing
+        run: python3 scripts/universe/enrich.py
       - name: Give every holding a sector
         run: python3 scripts/universe/classify.py
         env:

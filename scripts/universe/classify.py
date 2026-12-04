@@ -10,17 +10,19 @@ Most holdings files carry a country but no sector (SEC N-PORT, Shanghai, several
      - SEC EDGAR: each company's Standard Industrial Classification (SIC) code, from the SEC's financial statement
        data sets (public domain, every US filer and foreign issuers filing 20-F or 40-F), mapped to the nearest
        GICS sector by our own table below. Companies are matched on a normalised name.
-  3. Holdings without a sector get the mapped one. Nothing already set by the source is changed except its label.
+  3. Holdings without a sector get the mapped one, only when the holding's country is known and is the same as
+     the company's: names alone mix up companies (APA Group, an Australian pipeline owner, is not APA Corporation,
+     a US oil producer). Nothing already set by the source is changed except its label.
 
 The SEC map is cached in data/universe/company_sectors.csv.gz and rebuilt when older than 30 days. Reads
 SEC_CONTACT_EMAIL for the SEC's fair-access rule; without it the cached map is used as is. Report:
 data/holdings/classify_report.json."""
-import csv, datetime as dt, gzip, io, json, os, sys, time, urllib.request, zipfile
+import csv, datetime as dt, gzip, io, json, os, re, sys, time, urllib.request, zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nport_common import H, holding_key
+from nport_common import H, HOLD_HEADER, holding_key
 
 U = Path("data/universe")
 MAP = U / "company_sectors.csv.gz"
@@ -167,22 +169,61 @@ if not fresh:
     rows = build_sec_map()
     if rows: write(MAP, rows)
 sec_map = {r[0]: r[1] for r in read(MAP)[1:]} if MAP.exists() else {}
+# The SEC map covers companies filing financial statements with the SEC, nearly all American; it is used only for
+# holdings placed in the United States.
+SEC_COUNTRIES = {"United States"}
 
 # 2. Issuer GICS sectors by company, from every holdings file that has them: the most common label wins.
 files = [p for p in (H / "holdings.csv.gz", H / "sec_holdings.csv.gz", H / "factsheet_holdings.csv.gz") if p.exists()]
 tables = {p: read(p) for p in files}
+# Every file gets the full column set, so older files gain country_source and sector_source.
+for p, rows in tables.items():
+    head = rows[0]
+    for c in HOLD_HEADER:
+        if c not in head: head.append(c)
+    for r in rows[1:]: r.extend([""] * (len(head) - len(r)))
+# Inferred sectors are worked out again from scratch, so a corrected rule reaches every row. N-PORT reports no
+# GICS sector, so a GICS label in the SEC file without a recorded source is an old inference: cleared too.
+for p, rows in tables.items():
+    head = rows[0]; si, ssi = head.index("sector"), head.index("sector_source")
+    for r in rows[1:]:
+        if r[ssi] or (p.name == "sec_holdings.csv.gz" and normalise(r[si]) in GICS): r[si], r[ssi] = "", ""
+# A fund whose file labels holdings in its own scheme (property types such as "Data Center Reit" or "Self Storage"
+# in State Street's real estate funds, where "Health Care" means a healthcare REIT) is not using GICS sectors, so
+# none of its labels are read as GICS. Its holdings then take the sector other issuers give the same company.
+own_scheme = set()
+for p, rows in tables.items():
+    head = rows[0]; ei, si, ssi = head.index("etf_key"), head.index("sector"), head.index("sector_source")
+    for r in rows[1:]:
+        lab = r[si]
+        if lab and not r[ssi] and normalise(lab) not in KEEP and lab not in ("-", "Unassigned", "Other", "N/A") and re.search(r"(?i)reit|storage|residential|office|lodging|hotel|data cent|net lease|diversified real|retail real|industrial real|health ?care (facilit|real)", lab):
+            own_scheme.add((p.name, r[ei]))
+for p, rows in tables.items():
+    head = rows[0]; ei, si, ssi = head.index("etf_key"), head.index("sector"), head.index("sector_source")
+    for r in rows[1:]:
+        if (p.name, r[ei]) in own_scheme and not r[ssi]: r[si] = ""
+report["funds_with_own_sector_scheme"] = sorted(k for _, k in own_scheme)
+
+# Only names that look like a company can be matched to one: "Solana" (a crypto asset) is not "Solana Inc".
+LEGAL = re.compile(r"(?i)\b(inc|corp|corporation|co|company|ltd|limited|plc|llc|lp|ag|sa|nv|se|group|holdings?|trust|bancorp|financial|technologies|industries|systems|partners)\b")
+def companylike(name): return bool(LEGAL.search(name)) or len(name.split()) >= 3
+
 votes = defaultdict(Counter)
 for p, rows in tables.items():
-    head = rows[0]; ki, si = head.index("holding_key"), head.index("sector")
+    head = rows[0]; ki, si, ci = head.index("holding_key"), head.index("sector"), head.index("country")
     for r in rows[1:]:
         lab = normalise(r[si])
-        if lab in GICS: votes[r[ki]][lab] += 1
-issuer_map = {k: c.most_common(1)[0][0] for k, c in votes.items()}
+        if lab in GICS and r[ci]: votes[(r[ki], r[ci])][lab] += 1
+# A company's sector, when the issuers that label it agree (at least two thirds of the labels).
+issuer_map = {}
+for k, c in votes.items():
+    (lab, n), total = c.most_common(1)[0], sum(c.values())
+    if n * 3 >= total * 2: issuer_map[k] = lab
 
 # 3. Fill and normalise.
 stats = {}
 for p, rows in tables.items():
-    head = rows[0]; ki, si, wi = head.index("holding_key"), head.index("sector"), head.index("weight")
+    head = rows[0]; ki, si, wi, ci, ssi, ni = head.index("holding_key"), head.index("sector"), head.index("weight"), head.index("country"), head.index("sector_source"), head.index("name")
     ai = head.index("asset_class") if "asset_class" in head else None
     w = Counter()
     for r in rows[1:]:
@@ -193,10 +234,13 @@ for p, rows in tables.items():
         r[si] = normalise(r[si]) or ""
         if not r[si] or r[si] in ("-", "Unassigned", "Other"):
             asset = r[ai] if ai is not None else ""
-            if asset == "Cash": r[si] = "Cash"
+            if asset == "Cash": r[si] = "Cash"; r[ssi] = "asset type"
             elif asset in ("", "Equity", "Preferred equity", "Real estate"):
-                found = issuer_map.get(r[ki]) or sec_map.get(r[ki])
-                if found: r[si] = found; w["filled_issuer" if r[ki] in issuer_map else "filled_sec"] += wt
+                country = r[ci]
+                found = issuer_map.get((r[ki], country)) if country and companylike(r[ni]) else None
+                how = "filled_issuer"
+                if not found and country in SEC_COUNTRIES and companylike(r[ni]): found, how = sec_map.get(r[ki]), "filled_sec"
+                if found: r[si] = found; r[ssi] = "other issuers' files" if how == "filled_issuer" else "SEC industry code"; w[how] += wt
         if r[si] and r[si] not in ("-", "Unassigned", "Other"): w["with_sector"] += wt
         if before != r[si] and before: w["relabelled"] += wt
     write(p, rows)

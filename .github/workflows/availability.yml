@@ -36,5 +36,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           SYNC_DATABASE_URL: ${{ secrets.SYNC_DATABASE_URL }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://etf-intelligence.com' }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: |
           if [ -n "$SYNC_DATABASE_URL" ]; then npm ci --no-audit --no-fund && npx tsx scripts/sync-db.ts; else echo "No SYNC_DATABASE_URL secret, skipped."; fi
