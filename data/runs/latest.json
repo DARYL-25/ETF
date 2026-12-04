@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-04T06:53:35+00:00",
+ "checked_at": "2026-12-04T17:21:03+00:00",
  "jobs": [
   {
    "workflow": "Daily prices",
@@ -10,7 +10,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47278376320",
    "id": 47278376320,
    "event": "schedule",
-   "age_days": 0.0,
+   "age_days": 0.5,
    "failed_steps": [
     "Load into the live database, when one is configured"
    ],
@@ -28,11 +28,11 @@
    "file": "nport-live.yml",
    "every_days": 1,
    "result": "success",
-   "started": "2026-12-03T09:27:52+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/47076267165",
-   "id": 47076267165,
+   "started": "2026-12-04T16:26:11+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/47375901298",
+   "id": 47375901298,
    "event": "schedule",
-   "age_days": 0.9
+   "age_days": 0.0
   },
   {
    "workflow": "Weekly holdings",
@@ -43,7 +43,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46280594182",
    "id": 46280594182,
    "event": "schedule",
-   "age_days": 4.6
+   "age_days": 5.1
   },
   {
    "workflow": "Weekly ETF list",
@@ -54,7 +54,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46448730510",
    "id": 46448730510,
    "event": "schedule",
-   "age_days": 3.6,
+   "age_days": 4.1,
    "failed_steps": [
     "Run python scripts/universe/merge.py"
    ],
@@ -75,7 +75,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/45198952595",
    "id": 45198952595,
    "event": "workflow_dispatch",
-   "age_days": 10.7
+   "age_days": 11.1
   },
   {
    "workflow": "Monthly ETF details",
@@ -92,7 +92,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47283657873",
    "id": 47283657873,
    "event": "schedule",
-   "age_days": 0.0
+   "age_days": 0.4
   },
   {
    "workflow": "Fund availability",
@@ -103,7 +103,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893660",
    "id": 46978893660,
    "event": "push",
-   "age_days": 1.4
+   "age_days": 1.8
   },
   {
    "workflow": "Quarterly SEC fees",
@@ -120,7 +120,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893731",
    "id": 46978893731,
    "event": "push",
-   "age_days": 1.4,
+   "age_days": 1.8,
    "failed_steps": [],
    "errors": []
   }
@@ -181,7 +181,7 @@
    "id": "sec-nport-filings",
    "gives": "US ETF holdings, fund size, monthly returns",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-03",
+   "refreshed": "2026-12-04",
    "status": "ok",
    "reason": "",
    "detail": "4035 funds, positions dated 31 May to 31 Oct 2026"

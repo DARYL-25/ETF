@@ -1,4 +1,4 @@
-## Data refresh report, 04 Dec 2026 06:53 UTC
+## Data refresh report, 04 Dec 2026 17:21 UTC
 
 **3 job(s) and 3 source(s) need attention.**
 
@@ -32,7 +32,7 @@
 | Job | Last run | Result |
 |---|---|---|
 | Daily prices | Fri 04 Dec | [failure](https://github.com/DARYL-25/ETF/actions/runs/47278376320) |
-| SEC holdings filings (daily) | Thu 03 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/47076267165) |
+| SEC holdings filings (daily) | Fri 04 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/47375901298) |
 | Weekly holdings | Sun 29 Nov | [success](https://github.com/DARYL-25/ETF/actions/runs/46280594182) |
 | Weekly ETF list | Mon 30 Nov | [failure](https://github.com/DARYL-25/ETF/actions/runs/46448730510) |
 | Monthly issuer factsheets | Mon 23 Nov | [success](https://github.com/DARYL-25/ETF/actions/runs/45198952595) |
@@ -51,7 +51,7 @@
 | Nasdaq Trader symbol directory | Wed 02 Dec | ok | 5839 rows |
 | GLEIF LEI records | Wed 02 Dec | ok | 6973 rows |
 | OpenFIGI mapping | Wed 02 Dec | ok |  |
-| SEC Form N-PORT filings (EDGAR) | Thu 03 Dec | ok | 4035 funds, positions dated 31 May to 31 Oct 2026 |
+| SEC Form N-PORT filings (EDGAR) | Fri 04 Dec | ok | 4035 funds, positions dated 31 May to 31 Oct 2026 |
 | SEC Form N-PORT data sets | Fri 04 Dec | ok |  |
 | SEC prospectus risk/return data sets | Sun 15 Nov | ok |  |
 | SEC financial statement data sets | Fri 04 Dec | ok |  |
