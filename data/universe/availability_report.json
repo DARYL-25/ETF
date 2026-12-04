@@ -1,7 +1,7 @@
 {
-  "esma_funds": 22496,
-  "esma_lei_matches": 877,
-  "esma_name_matches": 3190,
+  "esma_funds": 22479,
+  "esma_lei_matches": 876,
+  "esma_name_matches": 3182,
   "finma_text_rows": 18,
   "finma_rows": 18,
   "finma_name_matches": 0,
@@ -10,6 +10,6 @@
   "euronext_pea_yes": 85,
   "euronext_pea_no": 361,
   "euronext_failed": 0,
-  "registrations": 46482,
-  "registered_isins": 3518
+  "registrations": 46373,
+  "registered_isins": 3510
 }
