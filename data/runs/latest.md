@@ -1,15 +1,9 @@
-## Data refresh report, 04 Dec 2026 17:21 UTC
+## Data refresh report, 05 Dec 2026 17:26 UTC
 
-**3 job(s) and 3 source(s) need attention.**
+**2 job(s) and 3 source(s) need attention.**
 
 ### Needs attention
 
-- **Daily prices**: failure on Fri 04 Dec ([run](https://github.com/DARYL-25/ETF/actions/runs/47278376320))
-  - Failed step: Load into the live database, when one is configured
-  - `at parseErrorMessage (/home/runner/work/ETF/ETF/node_modules/pg-protocol/src/parser.ts:395:9)`
-  - `severity: 'FATAL',`
-  - `##[error]Process completed with exit code 1.`
-  - Why: Supabase refused the connection for a moment. The sync now retries five times.
 - **Weekly ETF list**: failure on Mon 30 Nov ([run](https://github.com/DARYL-25/ETF/actions/runs/46448730510))
   - Failed step: Run python scripts/universe/merge.py
   - `Traceback (most recent call last):`
@@ -31,8 +25,8 @@
 
 | Job | Last run | Result |
 |---|---|---|
-| Daily prices | Fri 04 Dec | [failure](https://github.com/DARYL-25/ETF/actions/runs/47278376320) |
-| SEC holdings filings (daily) | Fri 04 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/47375901298) |
+| Daily prices | Sat 05 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/47530726596) |
+| SEC holdings filings (daily) | Sat 05 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/47543068362) |
 | Weekly holdings | Sun 29 Nov | [success](https://github.com/DARYL-25/ETF/actions/runs/46280594182) |
 | Weekly ETF list | Mon 30 Nov | [failure](https://github.com/DARYL-25/ETF/actions/runs/46448730510) |
 | Monthly issuer factsheets | Mon 23 Nov | [success](https://github.com/DARYL-25/ETF/actions/runs/45198952595) |
@@ -51,10 +45,10 @@
 | Nasdaq Trader symbol directory | Wed 02 Dec | ok | 5839 rows |
 | GLEIF LEI records | Wed 02 Dec | ok | 6973 rows |
 | OpenFIGI mapping | Wed 02 Dec | ok |  |
-| SEC Form N-PORT filings (EDGAR) | Fri 04 Dec | ok | 4035 funds, positions dated 31 May to 31 Oct 2026 |
+| SEC Form N-PORT filings (EDGAR) | Sat 05 Dec | ok | 4035 funds, positions dated 31 May to 31 Oct 2026 |
 | SEC Form N-PORT data sets | Fri 04 Dec | ok |  |
 | SEC prospectus risk/return data sets | Sun 15 Nov | ok |  |
-| SEC financial statement data sets | Fri 04 Dec | ok |  |
+| SEC financial statement data sets | Sat 05 Dec | ok |  |
 | State Street holdings files | Sun 29 Nov | ok | 184 funds read, 2 failed; 313 funds, positions dated 30 Aug to 27 Nov 2026 |
 | ARK Invest holdings files | Sun 29 Nov | ok | 7 funds read, 0 failed; 7 funds, positions dated 02 Jan to 27 Nov 2026 |
 | Global X holdings files | Sun 29 Nov | ok | 115 funds read, 2 failed; 115 funds, positions dated 27 Nov to 27 Nov 2026 |
@@ -62,9 +56,9 @@
 | Direxion holdings files | Sun 29 Nov | ok | 20 funds read, 114 failed; 26 funds, positions dated 13 Nov to 27 Nov 2026. Leveraged funds built on swaps publish no holdings file; they are left out on purpose. |
 | Betashares holdings files | Sun 29 Nov | ok | 101 funds read, 9 failed; 101 funds, positions dated 26 Nov to 26 Nov 2026 |
 | Shanghai Stock Exchange composition files | Sun 29 Nov | failed | 0 funds read, 15 failed; 920 funds, positions dated 12 Nov to 27 Nov 2026 |
-| Issuer fund lists (iShares, State Street, Amundi, SPDR Europe) | Fri 04 Dec | ok |  |
-| Issuer NAVs and exchange closes | Fri 04 Dec | ok |  |
-| ECB reference rates | Fri 04 Dec | ok | 29 rows |
+| Issuer fund lists (iShares, State Street, Amundi, SPDR Europe) | Sat 05 Dec | ok |  |
+| Issuer NAVs and exchange closes | Sat 05 Dec | ok |  |
+| ECB reference rates | Sat 05 Dec | ok | 29 rows |
 | Issuer factsheets (iShares, HSBC, Amundi and others) | Mon 23 Nov | ok |  |
 | ESMA and FINMA registers, Euronext PEA lists | Wed 02 Dec | ok |  |
 | NSE India ETF list | Thu 05 Nov | failed | 359 rows |

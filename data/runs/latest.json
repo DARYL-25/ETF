@@ -1,36 +1,25 @@
 {
- "checked_at": "2026-12-04T17:21:03+00:00",
+ "checked_at": "2026-12-05T17:26:54+00:00",
  "jobs": [
   {
    "workflow": "Daily prices",
    "file": "daily.yml",
    "every_days": 1,
-   "result": "failure",
-   "started": "2026-12-04T06:03:28+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/47278376320",
-   "id": 47278376320,
+   "result": "success",
+   "started": "2026-12-05T14:28:33+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/47530726596",
+   "id": 47530726596,
    "event": "schedule",
-   "age_days": 0.5,
-   "failed_steps": [
-    "Load into the live database, when one is configured"
-   ],
-   "errors": [
-    "Database connection failed ((EAUTHQUERY) authentication query failed: connection to database not available); retrying in 120 s",
-    ": new DatabaseError(messageValue, LATEINIT_LENGTH, name)",
-    "error: (EAUTHQUERY) authentication query failed: connection to database not available",
-    "at parseErrorMessage (/home/runner/work/ETF/ETF/node_modules/pg-protocol/src/parser.ts:395:9)",
-    "severity: 'FATAL',",
-    "##[error]Process completed with exit code 1."
-   ]
+   "age_days": 0.1
   },
   {
    "workflow": "SEC holdings filings (daily)",
    "file": "nport-live.yml",
    "every_days": 1,
    "result": "success",
-   "started": "2026-12-04T16:26:11+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/47375901298",
-   "id": 47375901298,
+   "started": "2026-12-05T16:37:04+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/47543068362",
+   "id": 47543068362,
    "event": "schedule",
    "age_days": 0.0
   },
@@ -43,7 +32,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46280594182",
    "id": 46280594182,
    "event": "schedule",
-   "age_days": 5.1
+   "age_days": 6.1
   },
   {
    "workflow": "Weekly ETF list",
@@ -54,7 +43,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46448730510",
    "id": 46448730510,
    "event": "schedule",
-   "age_days": 4.1,
+   "age_days": 5.1,
    "failed_steps": [
     "Run python scripts/universe/merge.py"
    ],
@@ -75,7 +64,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/45198952595",
    "id": 45198952595,
    "event": "workflow_dispatch",
-   "age_days": 11.1
+   "age_days": 12.1
   },
   {
    "workflow": "Monthly ETF details",
@@ -92,7 +81,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47283657873",
    "id": 47283657873,
    "event": "schedule",
-   "age_days": 0.4
+   "age_days": 1.4
   },
   {
    "workflow": "Fund availability",
@@ -103,7 +92,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893660",
    "id": 46978893660,
    "event": "push",
-   "age_days": 1.8
+   "age_days": 2.8
   },
   {
    "workflow": "Quarterly SEC fees",
@@ -120,7 +109,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893731",
    "id": 46978893731,
    "event": "push",
-   "age_days": 1.8,
+   "age_days": 2.8,
    "failed_steps": [],
    "errors": []
   }
@@ -181,7 +170,7 @@
    "id": "sec-nport-filings",
    "gives": "US ETF holdings, fund size, monthly returns",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-04",
+   "refreshed": "2026-12-05",
    "status": "ok",
    "reason": "",
    "detail": "4035 funds, positions dated 31 May to 31 Oct 2026"
@@ -211,7 +200,7 @@
    "id": "sec-fsds",
    "gives": "Industry (SIC) of listed companies, for sectors",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-04",
+   "refreshed": "2026-12-05",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -291,7 +280,7 @@
    "id": "issuer-feeds",
    "gives": "Fees, fund size, NAV",
    "rights": "Public product data; terms not reviewed for commercial reuse",
-   "refreshed": "2026-12-04",
+   "refreshed": "2026-12-05",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -301,7 +290,7 @@
    "id": "issuer-nav",
    "gives": "Daily NAV history",
    "rights": "NAV published by issuers; exchange closes as open data",
-   "refreshed": "2026-12-04",
+   "refreshed": "2026-12-05",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -311,7 +300,7 @@
    "id": "ecb-fx",
    "gives": "Exchange rates",
    "rights": "Free reuse including commercial, quoting the source",
-   "refreshed": "2026-12-04",
+   "refreshed": "2026-12-05",
    "status": "ok",
    "reason": "",
    "detail": "29 rows"
