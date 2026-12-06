@@ -1,6 +1,6 @@
-## Data refresh report, 05 Dec 2026 17:26 UTC
+## Data refresh report, 06 Dec 2026 17:25 UTC
 
-**2 job(s) and 3 source(s) need attention.**
+**2 job(s) and 2 source(s) need attention.**
 
 ### Needs attention
 
@@ -11,9 +11,6 @@
   - `##[error]Process completed with exit code 1.`
   - Why: A file changed shape or a column is missing: the script needs a fix.
 - **Sync live database**: cancelled on Wed 02 Dec ([run](https://github.com/DARYL-25/ETF/actions/runs/46978893731))
-- **Shanghai Stock Exchange composition files**: failed (last refreshed Sun 29 Nov)
-  - 510010: HTTPError: HTTP Error 403: Forbidden; 510020: HTTPError: HTTP Error 403: Forbidden; 510030: HTTPError: HTTP Error 403: Forbidden
-  - Why: The source refused our requests (HTTP 403). It may block cloud servers or need a different day; it is retried on the next run.
 - **NSE India ETF list**: failed (last refreshed Thu 05 Nov)
   - TimeoutError: The read operation timed out
   - Why: The source did not answer in time. Usually temporary.
@@ -26,8 +23,8 @@
 | Job | Last run | Result |
 |---|---|---|
 | Daily prices | Sat 05 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/47530726596) |
-| SEC holdings filings (daily) | Sat 05 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/47543068362) |
-| Weekly holdings | Sun 29 Nov | [success](https://github.com/DARYL-25/ETF/actions/runs/46280594182) |
+| SEC holdings filings (daily) | Sun 06 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/47674110963) |
+| Weekly holdings | Sun 06 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/47669908527) |
 | Weekly ETF list | Mon 30 Nov | [failure](https://github.com/DARYL-25/ETF/actions/runs/46448730510) |
 | Monthly issuer factsheets | Mon 23 Nov | [success](https://github.com/DARYL-25/ETF/actions/runs/45198952595) |
 | Monthly ETF details | — | never ran |
@@ -45,17 +42,17 @@
 | Nasdaq Trader symbol directory | Wed 02 Dec | ok | 5839 rows |
 | GLEIF LEI records | Wed 02 Dec | ok | 6973 rows |
 | OpenFIGI mapping | Wed 02 Dec | ok |  |
-| SEC Form N-PORT filings (EDGAR) | Sat 05 Dec | ok | 4035 funds, positions dated 31 May to 31 Oct 2026 |
+| SEC Form N-PORT filings (EDGAR) | Sun 06 Dec | ok | 4035 funds, positions dated 31 May to 31 Oct 2026 |
 | SEC Form N-PORT data sets | Fri 04 Dec | ok |  |
 | SEC prospectus risk/return data sets | Sun 15 Nov | ok |  |
-| SEC financial statement data sets | Sat 05 Dec | ok |  |
-| State Street holdings files | Sun 29 Nov | ok | 184 funds read, 2 failed; 313 funds, positions dated 30 Aug to 27 Nov 2026 |
-| ARK Invest holdings files | Sun 29 Nov | ok | 7 funds read, 0 failed; 7 funds, positions dated 02 Jan to 27 Nov 2026 |
-| Global X holdings files | Sun 29 Nov | ok | 115 funds read, 2 failed; 115 funds, positions dated 27 Nov to 27 Nov 2026 |
-| KraneShares holdings files | Sun 29 Nov | ok | 28 funds read, 0 failed; 28 funds, positions dated 27 Nov to 27 Nov 2026 |
-| Direxion holdings files | Sun 29 Nov | ok | 20 funds read, 114 failed; 26 funds, positions dated 13 Nov to 27 Nov 2026. Leveraged funds built on swaps publish no holdings file; they are left out on purpose. |
-| Betashares holdings files | Sun 29 Nov | ok | 101 funds read, 9 failed; 101 funds, positions dated 26 Nov to 26 Nov 2026 |
-| Shanghai Stock Exchange composition files | Sun 29 Nov | failed | 0 funds read, 15 failed; 920 funds, positions dated 12 Nov to 27 Nov 2026 |
+| SEC financial statement data sets | Sun 06 Dec | ok |  |
+| State Street holdings files | Sun 06 Dec | ok | 185 funds read, 2 failed; 315 funds, positions dated 30 Aug to 04 Dec 2026 |
+| ARK Invest holdings files | Sun 06 Dec | ok | 7 funds read, 0 failed; 7 funds, positions dated 02 Jan to 04 Dec 2026 |
+| Global X holdings files | Sun 06 Dec | ok | 117 funds read, 2 failed; 117 funds, positions dated 04 Dec to 04 Dec 2026 |
+| KraneShares holdings files | Sun 06 Dec | ok | 28 funds read, 0 failed; 28 funds, positions dated 04 Dec to 04 Dec 2026 |
+| Direxion holdings files | Sun 06 Dec | ok | 19 funds read, 118 failed; 30 funds, positions dated 13 Nov to 04 Dec 2026. Leveraged funds built on swaps publish no holdings file; they are left out on purpose. |
+| Betashares holdings files | Sun 06 Dec | ok | 101 funds read, 9 failed; 101 funds, positions dated 03 Dec to 03 Dec 2026 |
+| Shanghai Stock Exchange composition files | Sun 06 Dec | ok | 938 funds read, 26 failed; 939 funds, positions dated 12 Nov to 04 Dec 2026 |
 | Issuer fund lists (iShares, State Street, Amundi, SPDR Europe) | Sat 05 Dec | ok |  |
 | Issuer NAVs and exchange closes | Sat 05 Dec | ok |  |
 | ECB reference rates | Sat 05 Dec | ok | 29 rows |
