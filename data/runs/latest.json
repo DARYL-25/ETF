@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-06T17:25:45+00:00",
+ "checked_at": "2026-12-07T22:05:06+00:00",
  "jobs": [
   {
    "workflow": "Daily prices",
@@ -10,16 +10,16 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47530726596",
    "id": 47530726596,
    "event": "schedule",
-   "age_days": 1.1
+   "age_days": 2.3
   },
   {
    "workflow": "SEC holdings filings (daily)",
    "file": "nport-live.yml",
    "every_days": 1,
    "result": "success",
-   "started": "2026-12-06T16:36:53+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/47674110963",
-   "id": 47674110963,
+   "started": "2026-12-07T21:01:34+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/47918106207",
+   "id": 47918106207,
    "event": "schedule",
    "age_days": 0.0
   },
@@ -32,28 +32,18 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47669908527",
    "id": 47669908527,
    "event": "schedule",
-   "age_days": 0.1
+   "age_days": 1.3
   },
   {
    "workflow": "Weekly ETF list",
    "file": "universe.yml",
    "every_days": 7,
-   "result": "failure",
-   "started": "2026-11-30T15:18:09+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/46448730510",
-   "id": 46448730510,
+   "result": "success",
+   "started": "2026-12-07T15:08:19+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/47850318241",
+   "id": 47850318241,
    "event": "schedule",
-   "age_days": 6.1,
-   "failed_steps": [
-    "Run python scripts/universe/merge.py"
-   ],
-   "errors": [
-    "india {'ok': False, 'rows': 359, 'distinct_isin': 359, 'on': '2026-11-05', 'error': 'HTTPError: HTTP Error 403: Forbidden', 'trace': 'b/python3.12/urllib/request.py\", line 559, in error\\n    return self._call_chain(*args",
-    "china_sz {'ok': False, 'error': 'URLError: <urlopen error [Errno 104] Connection reset by peer>', 'trace': ' 492, in _call_chain\\n    result = func(*args)\\n             ^^^^^^^^^^^\\n  File \"/opt/hostedtoolcache/Python/3.",
-    "Traceback (most recent call last):",
-    "KeyError: 'ticker'",
-    "##[error]Process completed with exit code 1."
-   ]
+   "age_days": 0.3
   },
   {
    "workflow": "Monthly issuer factsheets",
@@ -64,7 +54,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/45198952595",
    "id": 45198952595,
    "event": "workflow_dispatch",
-   "age_days": 13.1
+   "age_days": 14.3
   },
   {
    "workflow": "Monthly ETF details",
@@ -81,7 +71,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47283657873",
    "id": 47283657873,
    "event": "schedule",
-   "age_days": 2.4
+   "age_days": 3.6
   },
   {
    "workflow": "Fund availability",
@@ -92,7 +82,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893660",
    "id": 46978893660,
    "event": "push",
-   "age_days": 3.8
+   "age_days": 5.0
   },
   {
    "workflow": "Quarterly SEC fees",
@@ -109,7 +99,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893731",
    "id": 46978893731,
    "event": "push",
-   "age_days": 3.8,
+   "age_days": 5.0,
    "failed_steps": [],
    "errors": []
   }
@@ -120,47 +110,47 @@
    "id": "esma-firds",
    "gives": "European ETF list (ISIN, venues)",
    "rights": "Public register; reuse with attribution",
-   "refreshed": "2026-12-02",
+   "refreshed": "2026-12-07",
    "status": "ok",
    "reason": "",
-   "detail": "112877 rows"
+   "detail": "113367 rows"
   },
   {
    "source": "FCA FIRDS register",
    "id": "fca-firds",
    "gives": "UK ETF list",
    "rights": "Public register; reuse with attribution",
-   "refreshed": "2026-12-02",
+   "refreshed": "2026-12-07",
    "status": "ok",
    "reason": "",
-   "detail": "191339 rows"
+   "detail": "191970 rows"
   },
   {
    "source": "Nasdaq Trader symbol directory",
    "id": "nasdaq-trader",
    "gives": "US ETF list (tickers)",
    "rights": "Public file; check terms before commercial display",
-   "refreshed": "2026-12-02",
+   "refreshed": "2026-12-07",
    "status": "ok",
    "reason": "",
-   "detail": "5839 rows"
+   "detail": "5856 rows"
   },
   {
    "source": "GLEIF LEI records",
    "id": "gleif",
    "gives": "Issuer legal names and countries",
    "rights": "CC0, free reuse",
-   "refreshed": "2026-12-02",
+   "refreshed": "2026-12-07",
    "status": "ok",
    "reason": "",
-   "detail": "6973 rows"
+   "detail": "6992 rows"
   },
   {
    "source": "OpenFIGI mapping",
    "id": "openfigi",
    "gives": "Tickers and venues by ISIN",
    "rights": "Free API within rate limits; FIGI is an open standard",
-   "refreshed": "2026-12-02",
+   "refreshed": "2026-12-07",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -170,7 +160,7 @@
    "id": "sec-nport-filings",
    "gives": "US ETF holdings, fund size, monthly returns",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-06",
+   "refreshed": "2026-12-07",
    "status": "ok",
    "reason": "",
    "detail": "4035 funds, positions dated 31 May to 31 Oct 2026"
@@ -200,7 +190,7 @@
    "id": "sec-fsds",
    "gives": "Industry (SIC) of listed companies, for sectors",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-06",
+   "refreshed": "2026-12-07",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -380,7 +370,7 @@
    "id": "shenzhen",
    "gives": "Shenzhen ETF list",
    "rights": "Exchange list",
-   "refreshed": "2026-12-02",
+   "refreshed": "2026-12-07",
    "status": "failed",
    "reason": "URLError: <urlopen error [Errno 104] Connection reset by peer>",
    "detail": ""
