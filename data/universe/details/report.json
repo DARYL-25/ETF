@@ -6,10 +6,10 @@
  "amundi": {
   "ok": true,
   "result": {
-   "wanted": 1132,
-   "tried": 1132,
-   "found": 494,
-   "no_factsheet": 638
+   "wanted": 1142,
+   "tried": 1142,
+   "found": 492,
+   "no_factsheet": 650
   }
  },
  "ishares": {
@@ -44,7 +44,7 @@
    "not_in_universe": 0
   }
  },
- "fees": 1783,
- "fund_size": 1783,
+ "fees": 1781,
+ "fund_size": 1781,
  "on": "2026-12-08"
 }
