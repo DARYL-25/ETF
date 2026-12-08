@@ -40,11 +40,11 @@
  "spdr_eu": {
   "ok": true,
   "result": {
-   "found": 181,
-   "not_in_universe": 1
+   "found": 182,
+   "not_in_universe": 0
   }
  },
- "fees": 1782,
- "fund_size": 1782,
- "on": "2026-12-05"
+ "fees": 1783,
+ "fund_size": 1783,
+ "on": "2026-12-08"
 }
