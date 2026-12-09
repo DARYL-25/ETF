@@ -16,7 +16,7 @@
   "ok": true,
   "result": {
    "uk": {
-    "etfs": 930,
+    "etfs": 931,
     "unmatched": 6,
     "unmatched_sample": [
      "IE00B4NCWG09",
@@ -40,11 +40,11 @@
  "spdr_eu": {
   "ok": true,
   "result": {
-   "found": 182,
+   "found": 183,
    "not_in_universe": 0
   }
  },
- "fees": 1781,
- "fund_size": 1781,
- "on": "2026-12-08"
+ "fees": 1783,
+ "fund_size": 1782,
+ "on": "2026-12-09"
 }
