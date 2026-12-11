@@ -1,9 +1,9 @@
 {
- "on": "2026-12-09",
+ "on": "2026-12-11",
  "series": 4560,
  "registrants": 262,
  "registrants_failed": [],
- "since": "2026-12-08",
+ "since": "2026-12-09",
  "filings_found": 4,
  "new_snapshots": 0,
  "filings_read": 4,
@@ -11,7 +11,7 @@
  "already_newer": 0,
  "other_series": 4,
  "errors": [],
- "read_through": "2026-12-08",
+ "read_through": "2026-12-10",
  "etfs_with_sec_holdings": 4035,
  "newest_as_of": "2026-10-31",
  "oldest_as_of": "2026-05-31"
