@@ -1,45 +1,45 @@
 {
- "on": "2026-11-23",
+ "on": "2026-12-12",
  "issuers": {
   "hsbc": {
-   "tried": 150,
-   "ok": 125,
+   "tried": 151,
+   "ok": 126,
    "no_link": 0,
    "failed": 25,
    "wrong_fund": 0,
-   "with_fee": 124,
-   "with_size": 124,
+   "with_fee": 125,
+   "with_size": 125,
    "with_top": 61,
    "with_countries": 77,
-   "with_sectors": 86,
+   "with_sectors": 85,
    "with_kid": 0,
    "errors": {
     "HTTPError: HTTP Error 404: Not Found": 25
    },
-   "minutes": 9.9
+   "minutes": 10.4
   },
   "ishares": {
-   "tried": 919,
+   "tried": 929,
    "ok": 911,
    "no_link": 1,
    "failed": 0,
-   "wrong_fund": 0,
-   "with_fee": 918,
+   "wrong_fund": 1,
+   "with_fee": 926,
    "with_size": 911,
    "with_top": 827,
    "with_countries": 0,
    "with_sectors": 0,
-   "with_kid": 915,
+   "with_kid": 927,
    "errors": {
     "page: TimeoutError": 1
    },
-   "kid_only": 7,
-   "minutes": 138.4
+   "kid_only": 16,
+   "minutes": 142.1
   }
  },
- "funds": 1043,
+ "funds": 1053,
  "with_top_holdings_new": 888,
- "exposure_rows": 1516,
+ "exposure_rows": 1498,
  "refused_hosts": [],
  "test_run": false
 }
