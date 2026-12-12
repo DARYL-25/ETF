@@ -1,14 +1,14 @@
 {
- "checked_at": "2026-12-11T01:54:35+00:00",
+ "checked_at": "2026-12-12T01:50:28+00:00",
  "jobs": [
   {
    "workflow": "Daily prices",
    "file": "daily.yml",
    "every_days": 1,
    "result": "success",
-   "started": "2026-12-10T20:59:03+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/48646128046",
-   "id": 48646128046,
+   "started": "2026-12-11T22:05:12+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/48885553184",
+   "id": 48885553184,
    "event": "schedule",
    "age_days": 0.2
   },
@@ -17,9 +17,9 @@
    "file": "nport-live.yml",
    "every_days": 1,
    "result": "success",
-   "started": "2026-12-11T00:43:29+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/48684079478",
-   "id": 48684079478,
+   "started": "2026-12-12T00:50:56+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/48908735715",
+   "id": 48908735715,
    "event": "schedule",
    "age_days": 0.0
   },
@@ -32,7 +32,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/48330557362",
    "id": 48330557362,
    "event": "schedule",
-   "age_days": 1.5
+   "age_days": 2.5
   },
   {
    "workflow": "Weekly ETF list",
@@ -43,7 +43,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47850318241",
    "id": 47850318241,
    "event": "schedule",
-   "age_days": 3.4
+   "age_days": 4.4
   },
   {
    "workflow": "Monthly issuer factsheets",
@@ -54,7 +54,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/45198952595",
    "id": 45198952595,
    "event": "workflow_dispatch",
-   "age_days": 17.5
+   "age_days": 18.5
   },
   {
    "workflow": "Monthly ETF details",
@@ -65,7 +65,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/48115248200",
    "id": 48115248200,
    "event": "schedule",
-   "age_days": 2.4
+   "age_days": 3.4
   },
   {
    "workflow": "SEC fund filings (N-PORT)",
@@ -76,7 +76,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47283657873",
    "id": 47283657873,
    "event": "schedule",
-   "age_days": 6.8
+   "age_days": 7.8
   },
   {
    "workflow": "Fund availability",
@@ -87,7 +87,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893660",
    "id": 46978893660,
    "event": "push",
-   "age_days": 8.2
+   "age_days": 9.2
   },
   {
    "workflow": "Quarterly SEC fees",
@@ -104,7 +104,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893731",
    "id": 46978893731,
    "event": "push",
-   "age_days": 8.2,
+   "age_days": 9.2,
    "failed_steps": [],
    "errors": []
   }
@@ -165,10 +165,10 @@
    "id": "sec-nport-filings",
    "gives": "US ETF holdings, fund size, monthly returns",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-11",
+   "refreshed": "2026-12-12",
    "status": "ok",
    "reason": "",
-   "detail": "4035 funds, positions dated 31 May to 31 Oct 2026"
+   "detail": "4036 funds, positions dated 31 May to 31 Oct 2026"
   },
   {
    "source": "SEC Form N-PORT data sets",
@@ -195,7 +195,7 @@
    "id": "sec-fsds",
    "gives": "Industry (SIC) of listed companies, for sectors",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-11",
+   "refreshed": "2026-12-12",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -275,7 +275,7 @@
    "id": "issuer-feeds",
    "gives": "Fees, fund size, NAV",
    "rights": "Public product data; terms not reviewed for commercial reuse",
-   "refreshed": "2026-12-10",
+   "refreshed": "2026-12-11",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -285,7 +285,7 @@
    "id": "issuer-nav",
    "gives": "Daily NAV history",
    "rights": "NAV published by issuers; exchange closes as open data",
-   "refreshed": "2026-12-10",
+   "refreshed": "2026-12-11",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -295,7 +295,7 @@
    "id": "ecb-fx",
    "gives": "Exchange rates",
    "rights": "Free reuse including commercial, quoting the source",
-   "refreshed": "2026-12-10",
+   "refreshed": "2026-12-11",
    "status": "ok",
    "reason": "",
    "detail": "29 rows"
