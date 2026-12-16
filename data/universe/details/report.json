@@ -1,7 +1,7 @@
 {
  "ssga_us": {
   "ok": true,
-  "result": 187
+  "result": 185
  },
  "amundi": {
   "ok": true,
@@ -44,7 +44,7 @@
    "not_in_universe": 0
   }
  },
- "fees": 1788,
- "fund_size": 1787,
- "on": "2026-12-12"
+ "fees": 1786,
+ "fund_size": 1786,
+ "on": "2026-12-16"
 }
