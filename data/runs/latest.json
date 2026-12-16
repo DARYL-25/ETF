@@ -1,23 +1,23 @@
 {
- "checked_at": "2026-12-15T05:34:41+00:00",
+ "checked_at": "2026-12-16T03:53:36+00:00",
  "jobs": [
   {
    "workflow": "Daily prices",
    "file": "daily.yml",
    "every_days": 1,
    "result": "failure",
-   "started": "2026-12-12T20:51:22+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/49024762675",
-   "id": 49024762675,
+   "started": "2026-12-16T01:20:15+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/49691811822",
+   "id": 49691811822,
    "event": "schedule",
-   "age_days": 2.4,
+   "age_days": 0.1,
    "failed_steps": [
     "Load into the live database, when one is configured"
    ],
    "errors": [
-    "Database connection failed ((EAUTHQUERY) auth_query secret check timed out); retrying in 120 s",
+    "Database connection failed ((EAUTHQUERY) authentication query failed: connection to database not available); retrying in 120 s",
     ": new DatabaseError(messageValue, LATEINIT_LENGTH, name)",
-    "error: (EAUTHQUERY) authentication query failed: connection to database not available",
+    "error: (ECHECKOUTTIMEOUT) unable to check out connection from the pool after 15000ms in Session mode",
     "at parseErrorMessage (/home/runner/work/ETF/ETF/node_modules/pg-protocol/src/parser.ts:395:9)",
     "severity: 'FATAL',",
     "##[error]Process completed with exit code 1."
@@ -27,23 +27,12 @@
    "workflow": "SEC holdings filings (daily)",
    "file": "nport-live.yml",
    "every_days": 1,
-   "result": "failure",
-   "started": "2026-12-15T04:04:30+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/49460087073",
-   "id": 49460087073,
+   "result": "success",
+   "started": "2026-12-16T03:13:24+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/49708155066",
+   "id": 49708155066,
    "event": "schedule",
-   "age_days": 0.1,
-   "failed_steps": [
-    "Load into the live database, when holdings changed"
-   ],
-   "errors": [
-    "Database connection failed ((EAUTHQUERY) authentication query failed: connection to database not available); retrying in 120 s",
-    ": new DatabaseError(messageValue, LATEINIT_LENGTH, name)",
-    "error: (EAUTHQUERY) authentication query failed: connection to database not available",
-    "at parseErrorMessage (/home/runner/work/ETF/ETF/node_modules/pg-protocol/src/parser.ts:395:9)",
-    "severity: 'FATAL',",
-    "##[error]Process completed with exit code 1."
-   ]
+   "age_days": 0.0
   },
   {
    "workflow": "Weekly holdings",
@@ -54,7 +43,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49170779574",
    "id": 49170779574,
    "event": "schedule",
-   "age_days": 1.3
+   "age_days": 2.2
   },
   {
    "workflow": "Weekly ETF list",
@@ -65,7 +54,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49388473237",
    "id": 49388473237,
    "event": "schedule",
-   "age_days": 0.4
+   "age_days": 1.3
   },
   {
    "workflow": "Monthly issuer factsheets",
@@ -76,7 +65,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49017591797",
    "id": 49017591797,
    "event": "schedule",
-   "age_days": 2.4,
+   "age_days": 3.3,
    "failed_steps": [
     "Load into the live database, when one is configured"
    ],
@@ -98,7 +87,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/48115248200",
    "id": 48115248200,
    "event": "schedule",
-   "age_days": 6.5
+   "age_days": 7.4
   },
   {
    "workflow": "SEC fund filings (N-PORT)",
@@ -109,18 +98,18 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47283657873",
    "id": 47283657873,
    "event": "schedule",
-   "age_days": 11.0
+   "age_days": 11.9
   },
   {
    "workflow": "Fund availability",
    "file": "availability.yml",
    "every_days": 31,
    "result": "success",
-   "started": "2026-12-02T21:51:40+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893660",
-   "id": 46978893660,
-   "event": "push",
-   "age_days": 12.3
+   "started": "2026-12-15T23:44:06+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/49676642388",
+   "id": 49676642388,
+   "event": "schedule",
+   "age_days": 0.2
   },
   {
    "workflow": "Quarterly SEC fees",
@@ -137,7 +126,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893731",
    "id": 46978893731,
    "event": "push",
-   "age_days": 12.3,
+   "age_days": 13.3,
    "failed_steps": [],
    "errors": []
   }
@@ -198,7 +187,7 @@
    "id": "sec-nport-filings",
    "gives": "US ETF holdings, fund size, monthly returns",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-15",
+   "refreshed": "2026-12-16",
    "status": "ok",
    "reason": "",
    "detail": "4037 funds, positions dated 31 May to 31 Oct 2026"
@@ -228,7 +217,7 @@
    "id": "sec-fsds",
    "gives": "Industry (SIC) of listed companies, for sectors",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-15",
+   "refreshed": "2026-12-16",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -308,7 +297,7 @@
    "id": "issuer-feeds",
    "gives": "Fees, fund size, NAV",
    "rights": "Public product data; terms not reviewed for commercial reuse",
-   "refreshed": "2026-12-12",
+   "refreshed": "2026-12-16",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -318,7 +307,7 @@
    "id": "issuer-nav",
    "gives": "Daily NAV history",
    "rights": "NAV published by issuers; exchange closes as open data",
-   "refreshed": "2026-12-12",
+   "refreshed": "2026-12-16",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -328,7 +317,7 @@
    "id": "ecb-fx",
    "gives": "Exchange rates",
    "rights": "Free reuse including commercial, quoting the source",
-   "refreshed": "2026-12-12",
+   "refreshed": "2026-12-16",
    "status": "ok",
    "reason": "",
    "detail": "29 rows"
@@ -348,7 +337,7 @@
    "id": "registrations",
    "gives": "Where each fund may be sold, PEA eligibility",
    "rights": "Public registers",
-   "refreshed": "2026-12-02",
+   "refreshed": "2026-12-15",
    "status": "ok",
    "reason": "",
    "detail": ""
