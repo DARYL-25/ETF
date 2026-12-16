@@ -1,128 +1,13 @@
 {
- "on": "2026-12-13",
- "ssga_errors": [
-  "GLDM: HTTPError: HTTP Error 404: Not Found",
-  "GLD: HTTPError: HTTP Error 404: Not Found"
- ],
- "ssga_us": {
-  "ok": 185,
-  "failed": 2
- },
- "spdr_eu": {
-  "ok": 130,
-  "failed": 53,
-  "errors": [
-   "sawe-gy: HTTPError: HTTP Error 404: Not Found",
-   "semr-se: HTTPError: HTTP Error 404: Not Found",
-   "secm-se: HTTPError: HTTP Error 404: Not Found",
-   "seza-se: HTTPError: HTTP Error 404: Not Found"
-  ]
- },
- "ark": {
-  "ok": 7,
-  "failed": 0,
-  "errors": []
- },
- "direxion": {
-  "ok": 21,
-  "failed": 116,
-  "errors": []
- },
- "global_x": {
-  "funds": 119,
-  "ok": 117,
-  "failed": 2,
-  "errors": [
-   "COMD: RuntimeError: no file: no weights column",
-   "BITS: RuntimeError: no file: no weights column"
-  ],
-  "sample": "Global X Gold Miners ETF\nFund Holdings Data as of 12/11/2026\n% of Net Assets,Ticker,Name,SEDOL,Market Price ($),Shares Held,Market Value ($)\n13.25,NEM,NEWMONT CORP,2636607,108.16,\"6,670.00\",\"721,427.20\"\n10.29,AEM,AGNICO EAGLE MINES LTD,2009834,173.8,\"3,226.00\",\"560,678.80\"\n7.04,WPM,WHEATON PRECIOUS METALS CORP,BDG1S92,133.46,\"2,874.00\",\"383,564.04\"\n6.71,B,BARRICK MINING CORP,BNKB6Z0,35.25,\"10,371."
- },
- "kraneshares": {
-  "funds": 28,
-  "ok": 28,
-  "failed": 0,
-  "errors": [],
-  "sample": "\"BUYO Holdings\",\"As of 2026-12-11\",\"Holdings Are Subject To Change\"\nRank,\"Company Name\",\"% of Net Assets\",Ticker,Identifier,\"Shares Held\",\"Market Value($)\"\n1,\"NEWS CORP - CLASS A\",1.55,NWSA,US65249B1098,\"9,483\",\"247,696\"\n2,\"ENCOMPASS HEALTH CORP\",1.54,EHC,US29261A1007,\"1,865\",\"246,217\"\n3,\"AFFILIATED MANAGERS GROUP\",1.21,AMG,US0082521081,486,\"193,015\"\n4,\"LIFESTANCE HEALTH GROUP INC\",1.19,LFST,US532"
- },
- "betashares": {
-  "funds": 110,
-  "ok": 101,
-  "failed": 9,
-  "errors": [
-   "HCRD: HTTPError: HTTP Error 404: Not Found",
-   "MMKT: StopIteration: ",
-   "OOO: HTTPError: HTTP Error 404: Not Found",
-   "WBND: StopIteration: "
-  ]
- },
+ "on": "2026-12-16",
  "shanghai": {
-  "funds": 965,
-  "ok": 939,
-  "failed": 26,
+  "funds": 968,
+  "ok": 943,
+  "failed": 25,
   "errors": []
  },
- "probe": {
-  "spdr_eu_sample": [
-   [
-    "Fund Name:",
-    "comdirect Euro Zins State Street UCITS ETF (Acc)"
-   ],
-   [
-    "ISIN:",
-    "IE000VAPFMZ3"
-   ],
-   [
-    "Ticker Symbol:",
-    "GELD GY"
-   ],
-   [
-    "Holdings As Of:",
-    "10-Dec-2026"
-   ],
-   [],
-   [
-    "ISIN",
-    "SEDOL",
-    "Security Name",
-    "Currency Local",
-    "PAR Value Local",
-    "Percent of Fund",
-    "Local Price",
-    "Base Market Value",
-    "Maturity Date",
-    "Interest Rate",
-    "Country of Issue"
-   ],
-   [
-    "ES0L02707096",
-    "BT6M4C2",
-    "SPAIN LETRAS DEL TESORO 0 07/09/2027",
-    "EUR",
-    "678000.0",
-    "10.095874",
-    "98.371",
-    "666955.38",
-    "09-Jul-2027",
-    "0.0",
-    "Spain"
-   ],
-   [
-    "EU000A4EW8B9",
-    "BQGFC82",
-    "EUROPEAN UNION BILL 0 07/09/2027",
-    "EUR",
-    "634000.0",
-    "9.432911",
-    "98.29",
-    "623158.6",
-    "09-Jul-2027",
-    "0.0",
-    "SUPRA-NATIONAL"
-   ]
-  ]
- },
- "new_snapshots": 1524,
- "etfs": 1543,
- "rows": 211136
+ "probe": {},
+ "new_snapshots": 1299,
+ "etfs": 1547,
+ "rows": 211227
 }
