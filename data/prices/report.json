@@ -1,5 +1,5 @@
 {
- "on": "2026-12-16",
+ "on": "2026-12-17",
  "fx": {
   "ok": true,
   "rate_date": "2026-12-16",
@@ -8,9 +8,9 @@
  "nav_points": 2287,
  "taiwan": {
   "ok": true,
-  "points": 246
+  "points": 247
  },
- "new_points": 1270,
- "etfs_priced": 2533,
- "latest_date": "2026-12-15"
+ "new_points": 1341,
+ "etfs_priced": 2534,
+ "latest_date": "2026-12-16"
 }
