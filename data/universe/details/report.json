@@ -16,14 +16,16 @@
   "ok": true,
   "result": {
    "uk": {
-    "etfs": 936,
-    "unmatched": 6,
+    "etfs": 941,
+    "unmatched": 10,
     "unmatched_sample": [
      "IE00B4NCWG09",
      "IE00B4LHWP62",
      "IE00B4ND3602",
      "IE00B4556L06",
      "IE000Q2P3ZQ3",
+     "IE000JRWNIP1",
+     "IE000HC7ORU5",
      "XS2940466316"
     ]
    },
@@ -44,7 +46,7 @@
    "not_in_universe": 0
   }
  },
- "fees": 1786,
- "fund_size": 1786,
- "on": "2026-12-17"
+ "fees": 1787,
+ "fund_size": 1787,
+ "on": "2026-12-18"
 }
