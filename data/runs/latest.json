@@ -1,25 +1,25 @@
 {
- "checked_at": "2026-12-17T15:19:52+00:00",
+ "checked_at": "2026-12-18T15:16:18+00:00",
  "jobs": [
   {
    "workflow": "Daily prices",
    "file": "daily.yml",
    "every_days": 1,
    "result": "success",
-   "started": "2026-12-17T11:45:36+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/50045274055",
-   "id": 50045274055,
+   "started": "2026-12-18T11:26:32+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/50285563083",
+   "id": 50285563083,
    "event": "schedule",
-   "age_days": 0.1
+   "age_days": 0.2
   },
   {
    "workflow": "SEC holdings filings (daily)",
    "file": "nport-live.yml",
    "every_days": 1,
    "result": "success",
-   "started": "2026-12-17T14:38:42+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/50078115745",
-   "id": 50078115745,
+   "started": "2026-12-18T14:25:55+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/50315157858",
+   "id": 50315157858,
    "event": "schedule",
    "age_days": 0.0
   },
@@ -32,7 +32,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49808604047",
    "id": 49808604047,
    "event": "schedule",
-   "age_days": 1.1
+   "age_days": 2.1
   },
   {
    "workflow": "Weekly ETF list",
@@ -43,7 +43,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49388473237",
    "id": 49388473237,
    "event": "schedule",
-   "age_days": 2.8
+   "age_days": 3.8
   },
   {
    "workflow": "Monthly issuer factsheets",
@@ -54,7 +54,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49017591797",
    "id": 49017591797,
    "event": "schedule",
-   "age_days": 4.8,
+   "age_days": 5.8,
    "failed_steps": [
     "Load into the live database, when one is configured"
    ],
@@ -76,7 +76,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/48115248200",
    "id": 48115248200,
    "event": "schedule",
-   "age_days": 8.9
+   "age_days": 9.9
   },
   {
    "workflow": "SEC fund filings (N-PORT)",
@@ -87,7 +87,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47283657873",
    "id": 47283657873,
    "event": "schedule",
-   "age_days": 13.4
+   "age_days": 14.4
   },
   {
    "workflow": "Fund availability",
@@ -98,7 +98,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49676642388",
    "id": 49676642388,
    "event": "schedule",
-   "age_days": 1.6
+   "age_days": 2.6
   },
   {
    "workflow": "Quarterly SEC fees",
@@ -115,7 +115,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893731",
    "id": 46978893731,
    "event": "push",
-   "age_days": 14.7,
+   "age_days": 15.7,
    "failed_steps": [],
    "errors": []
   }
@@ -176,7 +176,7 @@
    "id": "sec-nport-filings",
    "gives": "US ETF holdings, fund size, monthly returns",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-17",
+   "refreshed": "2026-12-18",
    "status": "ok",
    "reason": "",
    "detail": "4037 funds, positions dated 31 May to 31 Oct 2026"
@@ -206,7 +206,7 @@
    "id": "sec-fsds",
    "gives": "Industry (SIC) of listed companies, for sectors",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-17",
+   "refreshed": "2026-12-18",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -286,7 +286,7 @@
    "id": "issuer-feeds",
    "gives": "Fees, fund size, NAV",
    "rights": "Public product data; terms not reviewed for commercial reuse",
-   "refreshed": "2026-12-17",
+   "refreshed": "2026-12-18",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -296,7 +296,7 @@
    "id": "issuer-nav",
    "gives": "Daily NAV history",
    "rights": "NAV published by issuers; exchange closes as open data",
-   "refreshed": "2026-12-17",
+   "refreshed": "2026-12-18",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -306,7 +306,7 @@
    "id": "ecb-fx",
    "gives": "Exchange rates",
    "rights": "Free reuse including commercial, quoting the source",
-   "refreshed": "2026-12-17",
+   "refreshed": "2026-12-18",
    "status": "ok",
    "reason": "",
    "detail": "29 rows"
