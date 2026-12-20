@@ -1,6 +1,6 @@
-## Data refresh report, 19 Dec 2026 14:31 UTC
+## Data refresh report, 20 Dec 2026 14:46 UTC
 
-**2 job(s) and 8 source(s) need attention.**
+**2 job(s) and 2 source(s) need attention.**
 
 ### Needs attention
 
@@ -11,18 +11,6 @@
   - `##[error]Process completed with exit code 1.`
   - Why: The source did not answer in time. Usually temporary.
 - **Sync live database**: cancelled on Wed 02 Dec ([run](https://github.com/DARYL-25/ETF/actions/runs/46978893731))
-- **State Street holdings files**: unknown (last refreshed Wed 16 Dec)
-  - The job's report has no entry for this source (it was not run).
-- **ARK Invest holdings files**: unknown (last refreshed Wed 16 Dec)
-  - The job's report has no entry for this source (it was not run).
-- **Global X holdings files**: unknown (last refreshed Wed 16 Dec)
-  - The job's report has no entry for this source (it was not run).
-- **KraneShares holdings files**: unknown (last refreshed Wed 16 Dec)
-  - The job's report has no entry for this source (it was not run).
-- **Direxion holdings files**: unknown (last refreshed Wed 16 Dec)
-  - The job's report has no entry for this source (it was not run).
-- **Betashares holdings files**: unknown (last refreshed Wed 16 Dec)
-  - The job's report has no entry for this source (it was not run).
 - **NSE India ETF list**: failed (last refreshed Thu 05 Nov)
   - TimeoutError: The read operation timed out
   - Why: The source did not answer in time. Usually temporary.
@@ -35,8 +23,8 @@
 | Job | Last run | Result |
 |---|---|---|
 | Daily prices | Sat 19 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/50478389079) |
-| SEC holdings filings (daily) | Sat 19 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/50493933689) |
-| Weekly holdings | Wed 16 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/49808604047) |
+| SEC holdings filings (daily) | Sun 20 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/50633372059) |
+| Weekly holdings | Sun 20 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/50627272721) |
 | Weekly ETF list | Mon 14 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/49388473237) |
 | Monthly issuer factsheets | Sat 12 Dec | [failure](https://github.com/DARYL-25/ETF/actions/runs/49017591797) |
 | Monthly ETF details | Tue 08 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/48115248200) |
@@ -54,17 +42,17 @@
 | Nasdaq Trader symbol directory | Mon 14 Dec | ok | 5878 rows |
 | GLEIF LEI records | Mon 14 Dec | ok | 7024 rows |
 | OpenFIGI mapping | Mon 14 Dec | ok |  |
-| SEC Form N-PORT filings (EDGAR) | Sat 19 Dec | ok | 4037 funds, positions dated 31 May to 31 Oct 2026 |
+| SEC Form N-PORT filings (EDGAR) | Sun 20 Dec | ok | 4037 funds, positions dated 31 May to 31 Oct 2026 |
 | SEC Form N-PORT data sets | Fri 04 Dec | ok |  |
 | SEC prospectus risk/return data sets | Sun 15 Nov | ok |  |
-| SEC financial statement data sets | Sat 19 Dec | ok |  |
-| State Street holdings files | Wed 16 Dec | unknown | 317 funds, positions dated 30 Aug to 11 Dec 2026 |
-| ARK Invest holdings files | Wed 16 Dec | unknown | 7 funds, positions dated 02 Jan to 11 Dec 2026 |
-| Global X holdings files | Wed 16 Dec | unknown | 118 funds, positions dated 04 Dec to 11 Dec 2026 |
-| KraneShares holdings files | Wed 16 Dec | unknown | 28 funds, positions dated 11 Dec to 11 Dec 2026 |
-| Direxion holdings files | Wed 16 Dec | unknown | 31 funds, positions dated 16 Nov to 11 Dec 2026 |
-| Betashares holdings files | Wed 16 Dec | unknown | 101 funds, positions dated 10 Dec to 11 Dec 2026 |
-| Shanghai Stock Exchange composition files | Wed 16 Dec | ok | 943 funds read, 25 failed; 945 funds, positions dated 12 Nov to 16 Dec 2026 |
+| SEC financial statement data sets | Sun 20 Dec | ok |  |
+| State Street holdings files | Sun 20 Dec | ok | 183 funds read, 2 failed; 317 funds, positions dated 30 Aug to 18 Dec 2026 |
+| ARK Invest holdings files | Sun 20 Dec | ok | 7 funds read, 0 failed; 7 funds, positions dated 02 Jan to 18 Dec 2026 |
+| Global X holdings files | Sun 20 Dec | ok | 117 funds read, 2 failed; 118 funds, positions dated 04 Dec to 18 Dec 2026 |
+| KraneShares holdings files | Sun 20 Dec | ok | 28 funds read, 0 failed; 28 funds, positions dated 18 Dec to 18 Dec 2026 |
+| Direxion holdings files | Sun 20 Dec | ok | 34 funds read, 103 failed; 37 funds, positions dated 27 Nov to 18 Dec 2026. Leveraged funds built on swaps publish no holdings file; they are left out on purpose. |
+| Betashares holdings files | Sun 20 Dec | ok | 104 funds read, 9 failed; 104 funds, positions dated 17 Dec to 17 Dec 2026 |
+| Shanghai Stock Exchange composition files | Sun 20 Dec | ok | 940 funds read, 28 failed; 945 funds, positions dated 12 Nov to 18 Dec 2026 |
 | Issuer fund lists (iShares, State Street, Amundi, SPDR Europe) | Sat 19 Dec | ok |  |
 | Issuer NAVs and exchange closes | Sat 19 Dec | ok |  |
 | ECB reference rates | Sat 19 Dec | ok | 29 rows |
