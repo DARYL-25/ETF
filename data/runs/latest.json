@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-20T14:46:03+00:00",
+ "checked_at": "2026-12-21T18:09:07+00:00",
  "jobs": [
   {
    "workflow": "Daily prices",
@@ -10,16 +10,16 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/50478389079",
    "id": 50478389079,
    "event": "schedule",
-   "age_days": 1.2
+   "age_days": 2.3
   },
   {
    "workflow": "SEC holdings filings (daily)",
    "file": "nport-live.yml",
    "every_days": 1,
    "result": "success",
-   "started": "2026-12-20T13:48:39+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/50633372059",
-   "id": 50633372059,
+   "started": "2026-12-21T17:14:28+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/50855451019",
+   "id": 50855451019,
    "event": "schedule",
    "age_days": 0.0
   },
@@ -32,18 +32,18 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/50627272721",
    "id": 50627272721,
    "event": "schedule",
-   "age_days": 0.1
+   "age_days": 1.2
   },
   {
    "workflow": "Weekly ETF list",
    "file": "universe.yml",
    "every_days": 7,
    "result": "success",
-   "started": "2026-12-14T20:44:50+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/49388473237",
-   "id": 49388473237,
+   "started": "2026-12-21T11:43:35+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/50793127480",
+   "id": 50793127480,
    "event": "schedule",
-   "age_days": 5.8
+   "age_days": 0.3
   },
   {
    "workflow": "Monthly issuer factsheets",
@@ -54,7 +54,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49017591797",
    "id": 49017591797,
    "event": "schedule",
-   "age_days": 7.8,
+   "age_days": 8.9,
    "failed_steps": [
     "Load into the live database, when one is configured"
    ],
@@ -76,7 +76,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/48115248200",
    "id": 48115248200,
    "event": "schedule",
-   "age_days": 11.9
+   "age_days": 13.0
   },
   {
    "workflow": "SEC fund filings (N-PORT)",
@@ -87,7 +87,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47283657873",
    "id": 47283657873,
    "event": "schedule",
-   "age_days": 16.3
+   "age_days": 17.5
   },
   {
    "workflow": "Fund availability",
@@ -98,7 +98,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49676642388",
    "id": 49676642388,
    "event": "schedule",
-   "age_days": 4.6
+   "age_days": 5.8
   },
   {
    "workflow": "Quarterly SEC fees",
@@ -115,7 +115,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893731",
    "id": 46978893731,
    "event": "push",
-   "age_days": 17.7,
+   "age_days": 18.8,
    "failed_steps": [],
    "errors": []
   }
@@ -126,47 +126,47 @@
    "id": "esma-firds",
    "gives": "European ETF list (ISIN, venues)",
    "rights": "Public register; reuse with attribution",
-   "refreshed": "2026-12-14",
+   "refreshed": "2026-12-21",
    "status": "ok",
    "reason": "",
-   "detail": "113788 rows"
+   "detail": "114153 rows"
   },
   {
    "source": "FCA FIRDS register",
    "id": "fca-firds",
    "gives": "UK ETF list",
    "rights": "Public register; reuse with attribution",
-   "refreshed": "2026-12-14",
+   "refreshed": "2026-12-21",
    "status": "ok",
    "reason": "",
-   "detail": "192434 rows"
+   "detail": "193018 rows"
   },
   {
    "source": "Nasdaq Trader symbol directory",
    "id": "nasdaq-trader",
    "gives": "US ETF list (tickers)",
    "rights": "Public file; check terms before commercial display",
-   "refreshed": "2026-12-14",
+   "refreshed": "2026-12-21",
    "status": "ok",
    "reason": "",
-   "detail": "5878 rows"
+   "detail": "5882 rows"
   },
   {
    "source": "GLEIF LEI records",
    "id": "gleif",
    "gives": "Issuer legal names and countries",
    "rights": "CC0, free reuse",
-   "refreshed": "2026-12-14",
+   "refreshed": "2026-12-21",
    "status": "ok",
    "reason": "",
-   "detail": "7024 rows"
+   "detail": "7044 rows"
   },
   {
    "source": "OpenFIGI mapping",
    "id": "openfigi",
    "gives": "Tickers and venues by ISIN",
    "rights": "Free API within rate limits; FIGI is an open standard",
-   "refreshed": "2026-12-14",
+   "refreshed": "2026-12-21",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -176,7 +176,7 @@
    "id": "sec-nport-filings",
    "gives": "US ETF holdings, fund size, monthly returns",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-20",
+   "refreshed": "2026-12-21",
    "status": "ok",
    "reason": "",
    "detail": "4037 funds, positions dated 31 May to 31 Oct 2026"
@@ -206,7 +206,7 @@
    "id": "sec-fsds",
    "gives": "Industry (SIC) of listed companies, for sectors",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-20",
+   "refreshed": "2026-12-21",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -386,7 +386,7 @@
    "id": "shenzhen",
    "gives": "Shenzhen ETF list",
    "rights": "Exchange list",
-   "refreshed": "2026-12-14",
+   "refreshed": "2026-12-21",
    "status": "failed",
    "reason": "URLError: <urlopen error [Errno 104] Connection reset by peer>",
    "detail": ""
