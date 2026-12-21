@@ -1,33 +1,33 @@
 {
  "esma": {
   "ok": true,
-  "rows": 113788,
-  "distinct_isin": 8304,
-  "on": "2026-12-14"
+  "rows": 114153,
+  "distinct_isin": 8332,
+  "on": "2026-12-21"
  },
  "fca": {
   "ok": true,
-  "rows": 192434,
-  "distinct_isin": 10581,
-  "on": "2026-12-14"
+  "rows": 193018,
+  "distinct_isin": 10610,
+  "on": "2026-12-21"
  },
  "us": {
   "ok": true,
-  "rows": 5878,
+  "rows": 5882,
   "distinct_isin": 0,
-  "on": "2026-12-14"
+  "on": "2026-12-21"
  },
  "japan": {
   "ok": true,
   "rows": 489,
   "distinct_isin": 0,
-  "on": "2026-12-14"
+  "on": "2026-12-21"
  },
  "hongkong": {
   "ok": true,
-  "rows": 464,
-  "distinct_isin": 287,
-  "on": "2026-12-14"
+  "rows": 466,
+  "distinct_isin": 289,
+  "on": "2026-12-21"
  },
  "india": {
   "ok": false,
@@ -39,21 +39,21 @@
  },
  "canada": {
   "ok": true,
-  "rows": 1581,
+  "rows": 1580,
   "distinct_isin": 0,
-  "on": "2026-12-14"
+  "on": "2026-12-21"
  },
  "singapore": {
   "ok": true,
   "rows": 108,
   "distinct_isin": 0,
-  "on": "2026-12-14"
+  "on": "2026-12-21"
  },
  "china_sh": {
   "ok": true,
-  "rows": 968,
+  "rows": 972,
   "distinct_isin": 0,
-  "on": "2026-12-14"
+  "on": "2026-12-21"
  },
  "china_sz": {
   "ok": false,
@@ -62,26 +62,26 @@
  },
  "korea": {
   "ok": true,
-  "rows": 1195,
+  "rows": 1199,
   "distinct_isin": 0,
-  "on": "2026-12-14"
+  "on": "2026-12-21"
  },
  "taiwan": {
   "ok": true,
-  "rows": 252,
+  "rows": 253,
   "distinct_isin": 0,
-  "on": "2026-12-14"
+  "on": "2026-12-21"
  },
  "australia": {
   "ok": true,
   "rows": 493,
   "distinct_isin": 0,
-  "on": "2026-12-14"
+  "on": "2026-12-21"
  },
  "gleif": {
   "ok": true,
-  "rows": 7024,
-  "wanted": 7024
+  "rows": 7044,
+  "wanted": 7044
  },
  "ishares_details": {
   "ok": false,
