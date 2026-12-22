@@ -20,7 +20,7 @@
 "isin": "IE000VAPFMZ3",
 "name": "comdirect Euro Zins State Street UCITS ETF (Acc)",
 "fee": "0.25",
-"aum": "6611372.93",
+"aum": "6612531.52",
 "aum_currency": "EUR",
 "domicile": "IE",
 "replication": "Not Applicable",
@@ -29,7 +29,7 @@
 "pea": "No",
 "income": "Accumulation",
 "currency": "EUR",
-"nav": "10.0172",
-"as_of": "17 Dec 2026"
+"nav": "10.019",
+"as_of": "18 Dec 2026"
 }
 }

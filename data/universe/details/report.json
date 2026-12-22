@@ -17,16 +17,15 @@
   "result": {
    "uk": {
     "etfs": 942,
-    "unmatched": 11,
+    "unmatched": 7,
     "unmatched_sample": [
      "IE00B4NCWG09",
      "IE00B4LHWP62",
      "IE00B4ND3602",
      "IE00B4556L06",
      "IE000Q2P3ZQ3",
-     "IE000JRWNIP1",
-     "IE000HC7ORU5",
-     "XS2940466316"
+     "XS2940466316",
+     "IE000MRIODC1"
     ]
    },
    "us": "HTTPError: HTTP Error 500: Internal Server Error"
@@ -46,7 +45,7 @@
    "not_in_universe": 0
   }
  },
- "fees": 1787,
- "fund_size": 1787,
- "on": "2026-12-19"
+ "fees": 1791,
+ "fund_size": 1791,
+ "on": "2026-12-22"
 }
