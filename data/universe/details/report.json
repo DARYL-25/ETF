@@ -16,7 +16,7 @@
   "ok": true,
   "result": {
    "uk": {
-    "etfs": 942,
+    "etfs": 944,
     "unmatched": 7,
     "unmatched_sample": [
      "IE00B4NCWG09",
@@ -45,7 +45,7 @@
    "not_in_universe": 0
   }
  },
- "fees": 1791,
- "fund_size": 1791,
- "on": "2026-12-22"
+ "fees": 1793,
+ "fund_size": 1793,
+ "on": "2026-12-23"
 }
