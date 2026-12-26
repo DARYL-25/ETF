@@ -1,5 +1,5 @@
 {
- "on": "2026-12-25",
+ "on": "2026-12-26",
  "fx": {
   "ok": true,
   "rate_date": "2026-12-24",
@@ -10,7 +10,7 @@
   "ok": true,
   "points": 244
  },
- "new_points": 1335,
+ "new_points": 39,
  "etfs_priced": 2535,
  "latest_date": "2026-12-24"
 }
