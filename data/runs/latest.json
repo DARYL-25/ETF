@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-26T15:11:01+00:00",
+ "checked_at": "2026-12-27T15:35:38+00:00",
  "jobs": [
   {
    "workflow": "Daily prices",
@@ -10,16 +10,16 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/51943100865",
    "id": 51943100865,
    "event": "schedule",
-   "age_days": 0.1
+   "age_days": 1.2
   },
   {
    "workflow": "SEC holdings filings (daily)",
    "file": "nport-live.yml",
    "every_days": 1,
    "result": "success",
-   "started": "2026-12-26T14:27:36+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/51961145557",
-   "id": 51961145557,
+   "started": "2026-12-27T14:48:24+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/52125276533",
+   "id": 52125276533,
    "event": "schedule",
    "age_days": 0.0
   },
@@ -28,11 +28,11 @@
    "file": "holdings.yml",
    "every_days": 7,
    "result": "success",
-   "started": "2026-12-23T08:51:59+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/51291114742",
-   "id": 51291114742,
+   "started": "2026-12-27T13:54:39+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/52118730764",
+   "id": 52118730764,
    "event": "schedule",
-   "age_days": 3.3
+   "age_days": 0.1
   },
   {
    "workflow": "Weekly ETF list",
@@ -43,7 +43,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/50793127480",
    "id": 50793127480,
    "event": "schedule",
-   "age_days": 5.1
+   "age_days": 6.2
   },
   {
    "workflow": "Monthly issuer factsheets",
@@ -54,7 +54,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49017591797",
    "id": 49017591797,
    "event": "schedule",
-   "age_days": 13.8,
+   "age_days": 14.8,
    "failed_steps": [
     "Load into the live database, when one is configured"
    ],
@@ -76,7 +76,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/48115248200",
    "id": 48115248200,
    "event": "schedule",
-   "age_days": 17.9
+   "age_days": 18.9
   },
   {
    "workflow": "SEC fund filings (N-PORT)",
@@ -87,7 +87,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47283657873",
    "id": 47283657873,
    "event": "schedule",
-   "age_days": 22.4
+   "age_days": 23.4
   },
   {
    "workflow": "Fund availability",
@@ -98,7 +98,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49676642388",
    "id": 49676642388,
    "event": "schedule",
-   "age_days": 10.6
+   "age_days": 11.7
   },
   {
    "workflow": "Quarterly SEC fees",
@@ -115,7 +115,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893731",
    "id": 46978893731,
    "event": "push",
-   "age_days": 23.7,
+   "age_days": 24.7,
    "failed_steps": [],
    "errors": []
   }
@@ -176,7 +176,7 @@
    "id": "sec-nport-filings",
    "gives": "US ETF holdings, fund size, monthly returns",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-26",
+   "refreshed": "2026-12-27",
    "status": "ok",
    "reason": "",
    "detail": "4077 funds, positions dated 31 May to 31 Oct 2026"
@@ -206,7 +206,7 @@
    "id": "sec-fsds",
    "gives": "Industry (SIC) of listed companies, for sectors",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-26",
+   "refreshed": "2026-12-27",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -216,70 +216,70 @@
    "id": "ssga",
    "gives": "Holdings, NAV, fees (US and Europe)",
    "rights": "Public files answering a plain request; terms not reviewed for commercial reuse",
-   "refreshed": "2026-12-23",
-   "status": "unknown",
-   "reason": "The job's report has no entry for this source (it was not run).",
-   "detail": "317 funds, positions dated 30 Aug to 18 Dec 2026"
+   "refreshed": "2026-12-27",
+   "status": "ok",
+   "reason": "",
+   "detail": "183 funds read, 2 failed; 317 funds, positions dated 30 Aug to 25 Dec 2026"
   },
   {
    "source": "ARK Invest holdings files",
    "id": "ark",
    "gives": "Holdings",
    "rights": "Public files; terms not reviewed",
-   "refreshed": "2026-12-23",
-   "status": "unknown",
-   "reason": "The job's report has no entry for this source (it was not run).",
-   "detail": "7 funds, positions dated 02 Jan to 18 Dec 2026"
+   "refreshed": "2026-12-27",
+   "status": "ok",
+   "reason": "",
+   "detail": "7 funds read, 0 failed; 7 funds, positions dated 02 Jan to 24 Dec 2026"
   },
   {
    "source": "Global X holdings files",
    "id": "globalx",
    "gives": "Holdings",
    "rights": "Public files; terms not reviewed",
-   "refreshed": "2026-12-23",
-   "status": "unknown",
-   "reason": "The job's report has no entry for this source (it was not run).",
-   "detail": "118 funds, positions dated 04 Dec to 18 Dec 2026"
+   "refreshed": "2026-12-27",
+   "status": "ok",
+   "reason": "",
+   "detail": "117 funds read, 2 failed; 119 funds, positions dated 04 Dec to 24 Dec 2026"
   },
   {
    "source": "KraneShares holdings files",
    "id": "kraneshares",
    "gives": "Holdings",
    "rights": "Public files; terms not reviewed",
-   "refreshed": "2026-12-23",
-   "status": "unknown",
-   "reason": "The job's report has no entry for this source (it was not run).",
-   "detail": "28 funds, positions dated 18 Dec to 18 Dec 2026"
+   "refreshed": "2026-12-27",
+   "status": "ok",
+   "reason": "",
+   "detail": "28 funds read, 0 failed; 28 funds, positions dated 24 Dec to 24 Dec 2026"
   },
   {
    "source": "Direxion holdings files",
    "id": "direxion",
    "gives": "Holdings (funds holding securities directly)",
    "rights": "Public files; terms not reviewed",
-   "refreshed": "2026-12-23",
-   "status": "unknown",
-   "reason": "The job's report has no entry for this source (it was not run).",
-   "detail": "37 funds, positions dated 27 Nov to 18 Dec 2026"
+   "refreshed": "2026-12-27",
+   "status": "ok",
+   "reason": "",
+   "detail": "30 funds read, 110 failed; 39 funds, positions dated 27 Nov to 24 Dec 2026. Leveraged funds built on swaps publish no holdings file; they are left out on purpose."
   },
   {
    "source": "Betashares holdings files",
    "id": "betashares",
    "gives": "Holdings (Australia)",
    "rights": "Public files; terms not reviewed",
-   "refreshed": "2026-12-23",
-   "status": "unknown",
-   "reason": "The job's report has no entry for this source (it was not run).",
-   "detail": "104 funds, positions dated 17 Dec to 17 Dec 2026"
+   "refreshed": "2026-12-27",
+   "status": "ok",
+   "reason": "",
+   "detail": "104 funds read, 9 failed; 104 funds, positions dated 24 Dec to 24 Dec 2026"
   },
   {
    "source": "Shanghai Stock Exchange composition files",
    "id": "sse",
    "gives": "Holdings of Shanghai ETFs",
    "rights": "Exchange publication; terms not reviewed",
-   "refreshed": "2026-12-23",
+   "refreshed": "2026-12-27",
    "status": "ok",
    "reason": "",
-   "detail": "946 funds read, 26 failed; 950 funds, positions dated 12 Nov to 23 Dec 2026"
+   "detail": "946 funds read, 26 failed; 950 funds, positions dated 12 Nov to 25 Dec 2026"
   },
   {
    "source": "Issuer fund lists (iShares, State Street, Amundi, SPDR Europe)",
