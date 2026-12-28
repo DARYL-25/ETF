@@ -1,17 +1,15 @@
 {
- "on": "2026-12-27",
- "issuer_companies": 7207,
+ "on": "2026-12-28",
+ "issuer_companies": 7216,
  "sec_map_entries": 7188,
  "share_of_weight_pct": {
   "holdings.csv.gz": {
-   "filled_issuer": 15.3,
-   "with_sector": 19.9,
-   "filled_sec": 0.1,
-   "relabelled": 5.7
+   "with_sector": 19.9
   },
   "sec_holdings.csv.gz": {
-   "with_sector": 64.7,
-   "filled_issuer": 0.0
+   "with_sector": 66.3,
+   "filled_issuer": 0.8,
+   "filled_sec": 0.0
   },
   "factsheet_holdings.csv.gz": {
    "with_sector": 56.7
