@@ -1,4 +1,4 @@
-## Data refresh report, 27 Dec 2026 15:35 UTC
+## Data refresh report, 28 Dec 2026 19:23 UTC
 
 **2 job(s) and 2 source(s) need attention.**
 
@@ -14,7 +14,7 @@
 - **NSE India ETF list**: failed (last refreshed Thu 05 Nov)
   - TimeoutError: The read operation timed out
   - Why: The source did not answer in time. Usually temporary.
-- **Shenzhen Stock Exchange ETF list**: failed (last refreshed Mon 21 Dec)
+- **Shenzhen Stock Exchange ETF list**: failed (last refreshed Mon 28 Dec)
   - URLError: <urlopen error [Errno 104] Connection reset by peer>
   - Why: The source dropped the connection. Usually temporary; retried on the next run.
 
@@ -23,9 +23,9 @@
 | Job | Last run | Result |
 |---|---|---|
 | Daily prices | Sat 26 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/51943100865) |
-| SEC holdings filings (daily) | Sun 27 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/52125276533) |
+| SEC holdings filings (daily) | Mon 28 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/52355435895) |
 | Weekly holdings | Sun 27 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/52118730764) |
-| Weekly ETF list | Mon 21 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/50793127480) |
+| Weekly ETF list | Mon 28 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/52299906640) |
 | Monthly issuer factsheets | Sat 12 Dec | [failure](https://github.com/DARYL-25/ETF/actions/runs/49017591797) |
 | Monthly ETF details | Tue 08 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/48115248200) |
 | SEC fund filings (N-PORT) | Fri 04 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/47283657873) |
@@ -37,15 +37,15 @@
 
 | Source | Refreshed | Status | Detail |
 |---|---|---|---|
-| ESMA FIRDS register | Mon 21 Dec | ok | 114153 rows |
-| FCA FIRDS register | Mon 21 Dec | ok | 193018 rows |
-| Nasdaq Trader symbol directory | Mon 21 Dec | ok | 5882 rows |
-| GLEIF LEI records | Mon 21 Dec | ok | 7044 rows |
-| OpenFIGI mapping | Mon 21 Dec | ok |  |
-| SEC Form N-PORT filings (EDGAR) | Sun 27 Dec | ok | 4077 funds, positions dated 31 May to 31 Oct 2026 |
+| ESMA FIRDS register | Mon 28 Dec | ok | 114220 rows |
+| FCA FIRDS register | Mon 28 Dec | ok | 193104 rows |
+| Nasdaq Trader symbol directory | Mon 28 Dec | ok | 5884 rows |
+| GLEIF LEI records | Mon 28 Dec | ok | 7051 rows |
+| OpenFIGI mapping | Mon 28 Dec | ok |  |
+| SEC Form N-PORT filings (EDGAR) | Mon 28 Dec | ok | 4077 funds, positions dated 31 May to 31 Oct 2026 |
 | SEC Form N-PORT data sets | Fri 04 Dec | ok |  |
 | SEC prospectus risk/return data sets | Sun 15 Nov | ok |  |
-| SEC financial statement data sets | Sun 27 Dec | ok |  |
+| SEC financial statement data sets | Mon 28 Dec | ok |  |
 | State Street holdings files | Sun 27 Dec | ok | 183 funds read, 2 failed; 317 funds, positions dated 30 Aug to 25 Dec 2026 |
 | ARK Invest holdings files | Sun 27 Dec | ok | 7 funds read, 0 failed; 7 funds, positions dated 02 Jan to 24 Dec 2026 |
 | Global X holdings files | Sun 27 Dec | ok | 117 funds read, 2 failed; 119 funds, positions dated 04 Dec to 24 Dec 2026 |
@@ -59,7 +59,7 @@
 | Issuer factsheets (iShares, HSBC, Amundi and others) | Sat 12 Dec | ok |  |
 | ESMA and FINMA registers, Euronext PEA lists | Tue 15 Dec | ok |  |
 | NSE India ETF list | Thu 05 Nov | failed | 359 rows |
-| Shenzhen Stock Exchange ETF list | Mon 21 Dec | failed |  |
+| Shenzhen Stock Exchange ETF list | Mon 28 Dec | failed |  |
 
 ### Not collected (by design)
 
