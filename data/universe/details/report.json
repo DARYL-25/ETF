@@ -1,7 +1,7 @@
 {
  "ssga_us": {
   "ok": true,
-  "result": 185
+  "result": 189
  },
  "amundi": {
   "ok": true,
@@ -17,15 +17,14 @@
   "result": {
    "uk": {
     "etfs": 944,
-    "unmatched": 7,
+    "unmatched": 6,
     "unmatched_sample": [
      "IE00B4NCWG09",
      "IE00B4LHWP62",
      "IE00B4ND3602",
      "IE00B4556L06",
      "IE000Q2P3ZQ3",
-     "XS2940466316",
-     "IE000MRIODC1"
+     "XS2940466316"
     ]
    },
    "us": "HTTPError: HTTP Error 500: Internal Server Error"
@@ -45,7 +44,7 @@
    "not_in_universe": 0
   }
  },
- "fees": 1793,
- "fund_size": 1793,
- "on": "2026-12-26"
+ "fees": 1798,
+ "fund_size": 1798,
+ "on": "2026-12-29"
 }
