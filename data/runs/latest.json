@@ -1,25 +1,25 @@
 {
- "checked_at": "2026-12-28T19:23:04+00:00",
+ "checked_at": "2026-12-29T16:43:46+00:00",
  "jobs": [
   {
    "workflow": "Daily prices",
    "file": "daily.yml",
    "every_days": 1,
    "result": "success",
-   "started": "2026-12-26T11:46:05+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/51943100865",
-   "id": 51943100865,
+   "started": "2026-12-29T13:40:16+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/52532833419",
+   "id": 52532833419,
    "event": "schedule",
-   "age_days": 2.3
+   "age_days": 0.1
   },
   {
    "workflow": "SEC holdings filings (daily)",
    "file": "nport-live.yml",
    "every_days": 1,
    "result": "success",
-   "started": "2026-12-28T18:12:34+00:00",
-   "url": "https://github.com/DARYL-25/ETF/actions/runs/52355435895",
-   "id": 52355435895,
+   "started": "2026-12-29T15:57:49+00:00",
+   "url": "https://github.com/DARYL-25/ETF/actions/runs/52558103500",
+   "id": 52558103500,
    "event": "schedule",
    "age_days": 0.0
   },
@@ -32,7 +32,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/52118730764",
    "id": 52118730764,
    "event": "schedule",
-   "age_days": 1.2
+   "age_days": 2.1
   },
   {
    "workflow": "Weekly ETF list",
@@ -43,7 +43,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/52299906640",
    "id": 52299906640,
    "event": "schedule",
-   "age_days": 0.3
+   "age_days": 1.2
   },
   {
    "workflow": "Monthly issuer factsheets",
@@ -54,7 +54,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49017591797",
    "id": 49017591797,
    "event": "schedule",
-   "age_days": 16.0,
+   "age_days": 16.9,
    "failed_steps": [
     "Load into the live database, when one is configured"
    ],
@@ -76,7 +76,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/48115248200",
    "id": 48115248200,
    "event": "schedule",
-   "age_days": 20.1
+   "age_days": 21.0
   },
   {
    "workflow": "SEC fund filings (N-PORT)",
@@ -87,7 +87,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/47283657873",
    "id": 47283657873,
    "event": "schedule",
-   "age_days": 24.5
+   "age_days": 25.4
   },
   {
    "workflow": "Fund availability",
@@ -98,7 +98,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/49676642388",
    "id": 49676642388,
    "event": "schedule",
-   "age_days": 12.8
+   "age_days": 13.7
   },
   {
    "workflow": "Quarterly SEC fees",
@@ -115,7 +115,7 @@
    "url": "https://github.com/DARYL-25/ETF/actions/runs/46978893731",
    "id": 46978893731,
    "event": "push",
-   "age_days": 25.9,
+   "age_days": 26.8,
    "failed_steps": [],
    "errors": []
   }
@@ -176,10 +176,10 @@
    "id": "sec-nport-filings",
    "gives": "US ETF holdings, fund size, monthly returns",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-28",
+   "refreshed": "2026-12-29",
    "status": "ok",
    "reason": "",
-   "detail": "4077 funds, positions dated 31 May to 31 Oct 2026"
+   "detail": "4087 funds, positions dated 31 May to 31 Oct 2026"
   },
   {
    "source": "SEC Form N-PORT data sets",
@@ -206,7 +206,7 @@
    "id": "sec-fsds",
    "gives": "Industry (SIC) of listed companies, for sectors",
    "rights": "US government data, public domain",
-   "refreshed": "2026-12-28",
+   "refreshed": "2026-12-29",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -286,7 +286,7 @@
    "id": "issuer-feeds",
    "gives": "Fees, fund size, NAV",
    "rights": "Public product data; terms not reviewed for commercial reuse",
-   "refreshed": "2026-12-26",
+   "refreshed": "2026-12-29",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -296,7 +296,7 @@
    "id": "issuer-nav",
    "gives": "Daily NAV history",
    "rights": "NAV published by issuers; exchange closes as open data",
-   "refreshed": "2026-12-26",
+   "refreshed": "2026-12-29",
    "status": "ok",
    "reason": "",
    "detail": ""
@@ -306,7 +306,7 @@
    "id": "ecb-fx",
    "gives": "Exchange rates",
    "rights": "Free reuse including commercial, quoting the source",
-   "refreshed": "2026-12-26",
+   "refreshed": "2026-12-29",
    "status": "ok",
    "reason": "",
    "detail": "29 rows"
