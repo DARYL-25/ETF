@@ -1,4 +1,4 @@
-## Data refresh report, 01 Jan 2027 16:53 UTC
+## Data refresh report, 02 Jan 2027 15:42 UTC
 
 **2 job(s) and 8 source(s) need attention.**
 
@@ -34,8 +34,8 @@
 
 | Job | Last run | Result |
 |---|---|---|
-| Daily prices | Fri 01 Jan | [success](https://github.com/DARYL-25/ETF/actions/runs/53147023101) |
-| SEC holdings filings (daily) | Fri 01 Jan | [success](https://github.com/DARYL-25/ETF/actions/runs/53163242522) |
+| Daily prices | Sat 02 Jan | [success](https://github.com/DARYL-25/ETF/actions/runs/53296784781) |
+| SEC holdings filings (daily) | Sat 02 Jan | [success](https://github.com/DARYL-25/ETF/actions/runs/53313105403) |
 | Weekly holdings | Wed 30 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/52721048838) |
 | Weekly ETF list | Mon 28 Dec | [success](https://github.com/DARYL-25/ETF/actions/runs/52299906640) |
 | Monthly issuer factsheets | Sat 12 Dec | [failure](https://github.com/DARYL-25/ETF/actions/runs/49017591797) |
@@ -54,10 +54,10 @@
 | Nasdaq Trader symbol directory | Mon 28 Dec | ok | 5884 rows |
 | GLEIF LEI records | Mon 28 Dec | ok | 7051 rows |
 | OpenFIGI mapping | Mon 28 Dec | ok |  |
-| SEC Form N-PORT filings (EDGAR) | Fri 01 Jan | ok | 4107 funds, positions dated 31 May to 31 Oct 2026 |
+| SEC Form N-PORT filings (EDGAR) | Sat 02 Jan | ok | 4107 funds, positions dated 31 May to 31 Oct 2026 |
 | SEC Form N-PORT data sets | Fri 04 Dec | ok |  |
 | SEC prospectus risk/return data sets | Sun 15 Nov | ok |  |
-| SEC financial statement data sets | Fri 01 Jan | ok |  |
+| SEC financial statement data sets | Sat 02 Jan | ok |  |
 | State Street holdings files | Wed 30 Dec | unknown | 317 funds, positions dated 30 Aug to 25 Dec 2026 |
 | ARK Invest holdings files | Wed 30 Dec | unknown | 7 funds, positions dated 02 Jan to 24 Dec 2026 |
 | Global X holdings files | Wed 30 Dec | unknown | 119 funds, positions dated 04 Dec to 24 Dec 2026 |
@@ -65,9 +65,9 @@
 | Direxion holdings files | Wed 30 Dec | unknown | 39 funds, positions dated 27 Nov to 24 Dec 2026 |
 | Betashares holdings files | Wed 30 Dec | unknown | 104 funds, positions dated 24 Dec to 24 Dec 2026 |
 | Shanghai Stock Exchange composition files | Wed 30 Dec | ok | 951 funds read, 27 failed; 956 funds, positions dated 12 Nov to 30 Dec 2026 |
-| Issuer fund lists (iShares, State Street, Amundi, SPDR Europe) | Fri 01 Jan | ok |  |
-| Issuer NAVs and exchange closes | Fri 01 Jan | ok |  |
-| ECB reference rates | Fri 01 Jan | ok | 29 rows |
+| Issuer fund lists (iShares, State Street, Amundi, SPDR Europe) | Sat 02 Jan | ok |  |
+| Issuer NAVs and exchange closes | Sat 02 Jan | ok |  |
+| ECB reference rates | Sat 02 Jan | ok | 29 rows |
 | Issuer factsheets (iShares, HSBC, Amundi and others) | Sat 12 Dec | ok |  |
 | ESMA and FINMA registers, Euronext PEA lists | Tue 15 Dec | ok |  |
 | NSE India ETF list | Thu 05 Nov | failed | 359 rows |
